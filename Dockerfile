@@ -9,7 +9,8 @@ WORKDIR /app
 COPY requirements.txt ./requirements.txt
 RUN python -m pip install --no-cache-dir --retries 10 --timeout 120 -r requirements.txt \
     && groupadd --gid 10001 oqibat \
-    && useradd --uid 10001 --gid 10001 --create-home oqibat
+    && useradd --uid 10001 --gid 10001 --create-home oqibat \
+    && install -d -m 0750 -o 10001 -g 10001 /var/lib/oqibat
 
 COPY --chown=10001:10001 bot/ ./bot/
 COPY --chown=10001:10001 data/ ./data/

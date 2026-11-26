@@ -1,4 +1,26 @@
-# Oqibat Bot
+# Oqibat | Davrakash
+
+## Tez boshlash
+
+Windows’da Python 3.12 va Git o’rnatilgan bo’lsin. BotFather’dan test bot tokenini
+oling, loyiha papkasiga o’ting va PowerShell’da shu uch buyruqni bajaring.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
+.\.venv\Scripts\python.exe -m bot --check
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run.ps1
+```
+
+Sozlash tokenni yashirin kiritadi va mavjud `.env` faylini saqlaydi. Misoldagi
+bot nomi **Oqibat | Davrakash**, username **OqibatDavraBot**, Instagram
+**@oqibat.davra**, rejalashtirilgan domen **oqibat.com**. BotFather boshqa username
+bergan bo’lsa, `.env` dagi `BOT_USERNAME` ni almashtiring. Token hali yo’q bo’lsa,
+yuqoridagi birinchi buyruqqa `-Offline`, uchinchisiga `-Check` qo’shing. Keyin
+haqiqiy token va egasining ID sini bevosita `.env` ga yozing.
+
+Ishga tushirish tartibi [LAUNCH.md](docs/LAUNCH.md) da. Domen hali kerak bo’lmagan
+server uchun [lite VM qo’llanmasi](docs/DEPLOY_FREE.md), vaqtinchalik Mini App sinovi
+uchun [Windows tunnel qo’llanmasi](docs/MINIAPP_TEST.md) bor.
 
 `/oyinlar` — davraning asosiy menyusi: Tez o‘yinlar, So‘z o‘yinlari,
 Katta o‘yinlar va Fon o‘yini. Guruhdagi tugma o‘yinni bosgan odam nomidan
@@ -138,26 +160,34 @@ Create a bot with Telegram **@BotFather** (`/newbot`). Set these local `.env` va
 | Variable | Value |
 | --- | --- |
 | `BOT_TOKEN` | Token from BotFather; keep it private |
-| `BOT_USERNAME` | Your actual BotFather username (optional leading `@`); replace `YourBotUsername` |
+| `BOT_NAME` | Visible bot name, e.g. `Oqibat \| Davrakash`, up to 64 characters |
+| `BOT_USERNAME` | Actual BotFather username, e.g. `OqibatDavraBot` |
 | `DATABASE_URL` | `sqlite+aiosqlite:///./oqibat.db` for development |
-| `INSTAGRAM_HANDLE` | Your Instagram username, without a URL |
+| `INSTAGRAM_HANDLE` | Instagram username without a URL, e.g. `oqibat.davra` |
 | `LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` |
 | `OWNER_ID` | Your positive numeric Telegram user ID |
-| `ENVIRONMENT` | `development` (default) or `production`; production requires PostgreSQL |
+| `ENVIRONMENT` | `development` (default), `lite` (SQLite polling), or `production` (PostgreSQL) |
 | `DB_POOL_SIZE` | 10–20 PostgreSQL connections (default 15, overflow disabled) |
 | `USE_WEBHOOK` | `false` (default) for polling; `true` for the aiohttp webhook server |
 | `WEBHOOK_URL` | Full public HTTPS URL including path, e.g. `https://bot.example.com/telegram` |
 | `WEBHOOK_SECRET` | Random private header secret: 1–256 letters/digits/`_`/`-` |
 | `WEBHOOK_HOST` | Local bind address, default `127.0.0.1` |
 | `WEBHOOK_PORT` | Local HTTP port behind a TLS reverse proxy, default `8080` |
+| `WEBAPP_URL` | Empty to hide Mini App buttons or the HTTPS URL ending in `/webapp` |
+| `DOMAIN` | Planned example `oqibat.com`; used by the optional HTTPS Compose profile |
 | `RESULT_CARDS_ENABLED` | `true` (default) for winner/weekly PNG cards; `false` keeps text results |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Compose database settings; use a fresh random hex password |
 
 The example token is a placeholder. Do not commit `.env` or send the token in chat.
 The username is checked against Telegram's `getMe` before polling. Secrets are
 hidden in configuration representations/errors and redacted in runtime logs.
-`OqibatBot` belongs to someone else; do not use it. `YourBotUsername` is an intentional
-placeholder, not a valid final bot username: enter your own name ending in `bot`.
+BotFather assigns the username. On startup the bot compares its default visible
+name and descriptions with Telegram and updates changed fields. A failed profile
+update logs a warning. An older `.env` without `BOT_NAME` keeps the existing name.
+The owner can send `/elon <matn>` in private, review the preview and confirm or cancel.
+An accepted broadcast uses the lowest outbound priority and consumes one rolling
+24-hour allowance, including after restart. The final private report counts sent,
+failed and skipped recipients from the broadcast.
 Direct runtime dependencies are pinned to tested installed versions in requirements.txt.
 Production installs only that file; development/tests install requirements-dev.txt,
 which includes runtime plus pytest/pytest-asyncio/ruff. Docker never installs the dev file.

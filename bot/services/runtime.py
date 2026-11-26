@@ -11,6 +11,7 @@ from bot.db.repo.groups import GroupRepository
 from bot.services.achievements import Achievements
 from bot.services.activity import ActivityBuffer
 from bot.services.admin_cache import AdminCache
+from bot.services.announcements import Announcements
 from bot.services.challenges import ChallengeService
 from bot.services.content import ContentLibrary
 from bot.services.daily import DailyService
@@ -64,6 +65,9 @@ class ScaleRuntime:
         self.scheduler = Scheduler(sessions)
         self.sender = Sender(sessions, on_forbidden=self.activity.mark_forbidden)
         self.effects = Effects()
+        self.announcements = Announcements(
+            sessions, bot, self.sender, self.effects, getattr(settings, "owner_id", None)
+        )
         self.alerts = ErrorAlerts(bot, self.sender, getattr(settings, "owner_id", None))
         self.sender.on_failure = self.alerts.record
         self.scheduler.on_error = self.alerts.record
@@ -202,6 +206,7 @@ class ScaleRuntime:
             "runtime": self,
             "error_alerts": self.alerts,
             "owner_tools": self.owner_tools,
+            "announcements": self.announcements,
             "live_tools": self.live_tools,
             "achievements": self.achievements,
             "sender": self.sender,

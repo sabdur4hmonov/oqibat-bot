@@ -32,7 +32,7 @@ kamida 4 ta turli so‘z tayyorlang: repodagi uchta namuna formatni ko‘rsatadi
 ## 1. Tayyorlash: BotFather, muhit va ishga tushirish (0, 0.5)
 
 - [ ] A BotFather orqali alohida bot ochsin, haqiqiy token va o‘zining yangi username’ini olsin.
-  **Natija:** botning aniq egasi A; `OqibatBot` boshqa odamniki, misoldagi `YourBotUsername` ham almashtiriladi.
+  **Natija:** botning egasi A. `BOT_USERNAME` BotFather bergan nomga mos, masalan `OqibatDavraBot`.
 - [ ] Loyiha papkasida PowerShell oching va virtual muhitni tayyorlang:
 
   ```powershell

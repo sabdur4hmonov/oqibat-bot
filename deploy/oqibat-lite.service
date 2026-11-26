@@ -1,0 +1,36 @@
+[Unit]
+Description=Oqibat Telegram bot (SQLite polling)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=oqibat
+Group=oqibat
+WorkingDirectory=/opt/oqibat-bot
+Environment=ENVIRONMENT=lite
+Environment=DATABASE_URL=sqlite+aiosqlite:////var/lib/oqibat/oqibat.db
+Environment=USE_WEBHOOK=false
+Environment=WEBAPP_URL=
+Environment=WEBHOOK_HOST=127.0.0.1
+Environment=WEBHOOK_PORT=8080
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUTF8=1
+ExecStartPre=/opt/oqibat-bot/.venv/bin/alembic upgrade head
+ExecStart=/opt/oqibat-bot/.venv/bin/python -m bot
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+StateDirectory=oqibat
+StateDirectoryMode=0750
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

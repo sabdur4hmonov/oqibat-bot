@@ -62,7 +62,7 @@ def create_webapp_app(runtime, bot, settings):
 
 @asynccontextmanager
 async def polling_webapp(runtime, bot, settings):
-    if not settings.webapp_url and settings.environment != "production":
+    if not settings.webapp_url and settings.environment == "development":
         yield
         return
     app = web.Application(client_max_size=16384)

@@ -262,6 +262,41 @@ def mafia_role_card(role):
 
 
 SLOGAN = "Guruhda oqibat bo’lsin"
+PROFILE_DESCRIPTION = (
+    "Davra uchun o’yinlar, kunlik vazifalar va ballar. "
+    "Botni guruhga qo’shish tugmasini bosing, guruhni tanlang va botni admin qiling. "
+    "So’ng /oyinlar bilan boshlang. " + SLOGAN + "!"
+)
+PROFILE_SHORT = SLOGAN + "! O’yinlar va vazifalar. Instagram: @{instagram}"
+ANNOUNCEMENT_DESCRIPTION = "Bot egasi uchun e’lon tayyorlash"
+ANNOUNCEMENT_USAGE = "/elon dan keyin e’lon matnini yozing (1–3000 belgi)."
+ANNOUNCEMENT_PREVIEW = (
+    "<b>E’lon qanday ko’rinadi</b>\n\n{text}\n\n"
+    "Yuborishni bossangiz, e’lon faol guruhlarga ketadi. Tasdiq 10 daqiqa amal qiladi."
+)
+ANNOUNCEMENT_SEND = "Yuborish"
+ANNOUNCEMENT_CANCEL = "Bekor"
+ANNOUNCEMENT_CANCELLED = "E’lon bekor qilindi."
+ANNOUNCEMENT_EXPIRED = "Bu e’lon tugmasi eskirgan. /elon bilan yangisini tayyorlang."
+ANNOUNCEMENT_STARTED = "E’lon yuborish navbatiga olindi."
+ANNOUNCEMENT_LIMIT = "Bir sutkada bitta e’lon yuborish mumkin. Keyinroq urinib ko’ring."
+ANNOUNCEMENT_REPORT = "E’lon yakuni\nYuborildi: {sent}\nXato: {failed}\nO’tkazildi: {skipped}"
+ANNOUNCEMENT_INTERRUPTED = "Tarqatish to’xtadi. Hisobot faqat ko’rib chiqilgan guruhlar uchun."
+ENV_OFFLINE = "Oflayn sinov. Telegram tokeni va bot nomi tarmoqda tekshirilmadi."
+SQLITE_BACKUP_OK = "SQLite zaxirasi tayyor. Eskirgan nusxalar tozalandi."
+SQLITE_BACKUP_BAD = "SQLite zaxirasi olinmadi. Baza yo’li, ruxsatlar va bo’sh joyni tekshiring."
+BRAND_ADD_TITLE = ("Botni guruhga", "qo’shing")
+BRAND_ADD_STEPS = (
+    "@{username} ga kiring va Start ni bosing.",
+    "Botni guruhga qo’shish tugmasini bosing.",
+    "Guruhni tanlang va botni admin qiling.",
+    "Guruhda /qoshilish, keyin /oyinlar ni yozing.",
+)
+BRAND_GAMES_TITLE = ("O’yinlar", "ro’yxati")
+BRAND_WEEKLY_TITLE = ("Haftalik", "g’oliblar")
+BRAND_WEEKLY_SAMPLE = "Natija kartasi namunasi"
+BRAND_STORY_TITLE = ("Davra uchun", "yangi bot")
+BRAND_STORY_LINE = "O’yinlar, kunlik vazifalar va ballar"
 CARD_BRAND = "OQIBAT"
 CARD_RANK = "Davra natijasi"
 CARD_PREVIEW_NAMES = ("O’tkir G’ulomov", "G’ani", "Davra yulduzi", "Ali", "Vali")
@@ -419,6 +454,7 @@ ENV_FILE_UNREADABLE = (
 ENV_SETTINGS_OK = "[OK] .env va PowerShell muhitidagi sozlamalar to’g’ri o’qildi."
 ENV_INVALID_HEADER = "[X] Sozlamalarni tuzating (maxfiy qiymatlar ko’rsatilmaydi):"
 ENV_FIELD_HINTS = {
+    "bot_name": "BOT_NAME: botning ko’rinadigan nomi 1–64 belgidan iborat bo’lsin.",
     "webapp_url": "WEBAPP_URL: o’z domeningizdagi https://domen.uz/webapp yoki "
     + "bo’sh qiymat kerak.",
     "bot_token": "BOT_TOKEN: BotFather bergan tokenni raqam:kalit shaklida to’liq " + "nusxalang.",

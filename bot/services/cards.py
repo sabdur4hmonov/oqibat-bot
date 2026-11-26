@@ -12,6 +12,7 @@ from bot import texts
 FONT = Path(__file__).resolve().parents[2] / "assets/fonts/NotoSans.ttf"
 SIZE, STORY_SIZE = (1080, 1080), (1080, 1920)
 RANK_COLORS = ("#f5cc72", "#c6d4e1", "#d9a17c")
+BACKGROUND, PANEL, ACCENT = "#0b1d29", "#173443", "#57d9be"
 
 
 @lru_cache(maxsize=16)
@@ -154,19 +155,32 @@ def avatar(image, draw, name, photo, x, y, size, accent):
     )
 
 
+def story_rows(count, top, bottom):
+    """Fill a full board, or space fewer results evenly in the same area."""
+    if not count:
+        return []
+    height = min(260, (bottom - top - 20 * (count - 1)) // count)
+    padding = (bottom - top - (height * count + 20 * (count - 1))) / (count + 1)
+    return [
+        (round(top + padding * (index + 1) + index * (height + 20)), height)
+        for index in range(count)
+    ]
+
+
 def render_card(
     title, rows, instagram, subtitle=None, *, kind="weekly", story=False, avatars=None, levels=None
 ) -> bytes:
     size = STORY_SIZE if story else SIZE
-    accent = texts.GAME_STYLE.get(kind, (None, None, "#57d9be"))[2]
-    image = Image.new("RGB", size, "#0b1d29")
+    accent = texts.GAME_STYLE.get(kind, (None, None, ACCENT))[2]
+    image = Image.new("RGB", size, BACKGROUND)
     draw = ImageDraw.Draw(image)
     draw.ellipse((650, -210, 1400, 540), fill="#113b43")
     draw.ellipse((-410, size[1] - 400, 450, size[1] + 400), fill="#102e3d")
     draw.rounded_rectangle((54, 54, 1026, size[1] - 54), radius=40, outline="#294652", width=2)
     draw.text((92, 87), texts.CARD_BRAND, font=font(28), fill=accent)
     draw_icon(draw, kind, 870, 91, 108, accent)
-    top, heading_y, spacing = 280, 155, 128
+    top, heading_y = 280, 155
+    footer = size[1] - (210 if story else 119)
     draw.text((90, heading_y), fit_text(title, font(48), 760), font=font(48), fill="#f7f1e8")
     draw.text(
         (92, heading_y + 72),
@@ -174,35 +188,44 @@ def render_card(
         font=font(26),
         fill="#abc7cd",
     )
-    for index, (name, score) in enumerate(rows[:5]):
-        y = top + index * spacing
-        center = y + (spacing - 14) // 2
+    rows = rows[:5]
+    positions = (
+        story_rows(len(rows), top + 18, footer - 55)
+        if story
+        else [(top + index * 128, 114) for index in range(len(rows))]
+    )
+    avatar_size, name_x, name_width = (144, 336, 380) if story else (80, 270, 450)
+    name_face, label_face, points_face = (
+        (font(40), font(26), font(36)) if story else (font(32), font(20), font(30))
+    )
+    for index, ((name, score), (y, height)) in enumerate(zip(rows, positions, strict=True)):
+        center = y + height // 2
         rank_color = RANK_COLORS[index] if index < 3 else accent
-        draw.rounded_rectangle((78, y, 1002, y + spacing - 14), radius=24, fill="#173443")
+        draw.rounded_rectangle((78, y, 1002, y + height), radius=24, fill=PANEL)
         draw.ellipse((96, center - 26, 148, center + 26), fill=rank_color)
         draw.text((122, center), str(index + 1), font=font(27), fill="#112836", anchor="mm")
         photo = avatars[index] if avatars and index < len(avatars) else None
-        avatar(image, draw, name, photo, 168, center - 40, 80, rank_color)
+        avatar(image, draw, name, photo, 168, center - avatar_size // 2, avatar_size, rank_color)
         label = levels[index] if levels and index < len(levels) else texts.CARD_RANK
-        name = fit_text(name, font(32), 450)
-        label = fit_text(label, font(20), 450)
-        name_box, label_box = font(32).getbbox(name), font(20).getbbox(label)
+        name = fit_text(name, name_face, name_width)
+        label = fit_text(label, label_face, name_width)
+        name_box, label_box = name_face.getbbox(name), label_face.getbbox(label)
         name_height, label_height = name_box[3] - name_box[1], label_box[3] - label_box[1]
         text_top = center - (name_height + 10 + label_height) / 2
-        draw.text((270, text_top), name, font=font(32), fill="#f7f1e8", anchor="lt")
+        draw.text((name_x, text_top), name, font=name_face, fill="#f7f1e8", anchor="lt")
         draw.text(
-            (271, text_top + name_height + 10),
+            (name_x + 1, text_top + name_height + 10),
             label,
-            font=font(20),
+            font=label_face,
             fill="#abc7cd",
             anchor="lt",
         )
-        points = fit_text(texts.card_points(score), font(30), 245)
-        points_box = font(30).getbbox(points)
+        points = fit_text(texts.card_points(score), points_face, 245)
+        points_box = points_face.getbbox(points)
         draw.text(
             (972, center - (points_box[3] - points_box[1]) / 2),
             points,
-            font=font(30),
+            font=points_face,
             fill=rank_color,
             anchor="rt",
         )
@@ -210,7 +233,6 @@ def render_card(
         draw.text(
             (92, top + 36), fit_text(texts.NO_SCORES, font(30), 880), font=font(30), fill="#abc7cd"
         )
-    footer = size[1] - (210 if story else 119)
     draw.line((90, footer - 25, 990, footer - 25), fill="#294652", width=2)
     draw.text((92, footer), texts.CARD_BRAND, font=font(28), fill="#abc7cd")
     face = font(42 if story else 28)

@@ -1,0 +1,30 @@
+name: oqibat-lite
+services:
+  bot:
+    build: .
+    env_file:
+      - ${OQIBAT_ENV_FILE:-.env}
+    environment:
+      ENVIRONMENT: lite
+      DATABASE_URL: sqlite+aiosqlite:////var/lib/oqibat/oqibat.db
+      USE_WEBHOOK: "false"
+      WEBAPP_URL: ""
+      WEBHOOK_HOST: 127.0.0.1
+      WEBHOOK_PORT: "8080"
+    command: ["sh", "-c", "umask 077; alembic upgrade head && exec python -m bot"]
+    volumes:
+      - sqlite_data:/var/lib/oqibat
+    read_only: true
+    tmpfs: [/tmp]
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 30s
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  sqlite_data:

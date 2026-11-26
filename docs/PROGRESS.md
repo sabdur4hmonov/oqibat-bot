@@ -1,8 +1,8 @@
 # Progress log
 
 ## Current status
-- Current phase: Phase 27 complete for implementation/local verification. Stop after its commit/push. Real Telegram acceptance remains manual; no deployment, further phase or review ZIP.
-- Last updated: 2026-11-16 (Asia/Tashkent)
+- Current phase: Phase 28 launch readiness complete and verified locally. Real BotFather, Telegram, tunnel and VM checks remain in the launch guide.
+- Last updated: 2026-11-26 (Asia/Tashkent)
 
 ## Review notes from Claude
 <!-- Sardorbek pastes Claude's review notes here. Codex: apply all unchecked items before the next phase,
@@ -759,3 +759,35 @@
   3. Uch kishi /yashirin ga shaxsiy havola bilan qo’shilsin: so’zlar yetishmasligi sabab bekor bo’lmasin. Kim aytdi va Telefonni to’rt kishi bilan tekshiring; savol/ibora yangi bankdan kelsin. Sinovda /tezrejim dan foydalanish mumkin.
   4. Natija kartasidagi Story uchun tugmasini bosing. 1080×1920 rasm shaxsiy chatga kelsin: sarlavha yuqoriroq, qatorlar ixcham, ism/daraja va ball markazda, pastda lupa yo’q, OQIBAT hamda Instagram nomi aniq bo’lsin. docs/design PNGlarini ham ochib ko’ring.
   5. /help, /men, /sozlamalar va xato/ruxsat matnlarida a’zo, ma’lumot, o’yin kabi so’zlar bir xil ’ bilan chiqsin. O’zingiz yozgan ism yoki arxivdagi matn avtomatik qayta yozilmasligini biling.
+
+### Phase 28 — Launch readiness — 2026-11-26
+
+- Status: done for implementation and local verification. Live acceptance remains manual.
+- Commit(s): this phase commit, `phase-28: prepare domainless launch and owner announcements`.
+- What was built:
+  - Added Phase 28 to PLAN first. The Claude review checklist had no open items.
+  - Added brand examples to `.env.example` and the launch docs. Startup compares the default Telegram name and descriptions and updates changed values through Sender. Reads and writes are bounded and best effort. Existing installations can omit `BOT_NAME` to preserve their configured name.
+  - Domainless polling keeps both Mini App entry points hidden. The Windows guide covers a temporary Cloudflare HTTPS tunnel and how to clear test settings afterward.
+  - Lite Compose and systemd run one SQLite polling worker with WAL and a five-second busy timeout. Compose keeps the database in a named volume and probes health on container loopback. Online SQLite backups check integrity before publishing a file, then prune only the app’s completed backups older than 14 days. The Uzbek guide covers secure copy, logs, upgrades, backup scheduling and a later move to PostgreSQL/HTTPS.
+  - Windows quick start creates the virtual environment, installs pinned runtime dependencies, securely asks for the token and other setup values on first live setup, keeps an existing `.env`, migrates and checks readiness. `setup.ps1 -Offline` and `run.ps1 -Check` support untouched placeholders. The scripts can use an already installed `uv` or the Windows Python launcher and pip. Shell startup messages are local to the PowerShell scripts so they work before Python is set up.
+  - `/elon` binds a ten-minute draft to the private owner and preview message. Confirm consumes one rolling 24-hour allowance in a singleton database row and queues batches of up to 25 active groups at the lowest priority. A chat that becomes inactive before enqueueing or migrates while queued can be skipped. Forbidden sends count as failed and Sender marks those groups inactive. The report goes to the owner. The broadcast text and pending sends are transient. Migration `c128a5aa0028` adds the limit row schema and active-chat index.
+  - Generated six launch PNGs and refreshed the 30 existing card previews. The 15 Story variants changed, with larger avatars and results distributed over the space between header and footer. The 15 square renders were byte-identical. Assets use Pillow, the card palette and bundled Noto Sans.
+- Files added/changed: environment and startup settings, metadata/owner handlers and services, SQLite and migration, Sender priority, lite Compose and systemd, PowerShell scripts, benchmark and backup scripts, launch/VM/Mini App docs, brand generator and PNGs, Story previews, and related tests.
+- Tests: final full pytest on isolated, network-disabled Linux Docker **745 passed, 4 skipped** in 433.76 seconds. **Ruff passes.** The four opt-in skips were checked separately: all three Docker backup tests passed on Windows, and the PostgreSQL integration passed on an isolated PostgreSQL 16 database. A second fresh PostgreSQL database verified that concurrent confirmations admit one claim, a claim just under 24 hours is refused, and a claim at exactly 24 hours is accepted. SQLite schema, domainless startup, Telegram profile warnings, announcement authorization/cancel/throttle/Forbidden handling and badge/card sizing passed. Linux lite Compose config, migration, offline startup and SQLite backup passed in an isolated volume. Windows `setup.ps1 -Offline` created a fresh virtual environment and byte-identical placeholder .env, then migrated and passed offline check_env. `run.ps1 -Check` passed in that same temporary checkout.
+- Measurements: Linux Docker process with a 1 GiB container limit, 1,000 synthetic chats and 1,000 opted-in users. Runtime-load RSS 205.0 MiB. After two ticks RSS and high-water mark 211.2 MiB. 1,500 due items per tick, 3,000 total, no Telegram traffic. See DEPLOY_FREE.md for the command and scope.
+- Acceptance criteria:
+  - ✅ Configurable branding and startup sync, with Telegram mocked and limits checked.
+  - ✅ Domainless polling and Mini App button coverage. Quick Tunnel guide written.
+  - ✅ SQLite lite files, WAL/busy timeout, backup and RAM measurement. Oracle and Google official free-tier terms checked on 2026-11-26, with the Google IPv4 charge called out separately.
+  - ✅ Three-command quick start, fresh Windows offline setup and run check.
+  - ✅ Six regenerable brand images and refreshed Story previews, visually inspected.
+  - ✅ Owner-only e’lon, confirmation/cancel, persistent rolling limit, bounded lowest-priority delivery and outcome report. Full suite and Ruff green before publication.
+  - ✅ Uzbek launch checklist from BotFather to the first five groups.
+- Deviations/open questions: a confirmed announcement consumes its allowance even if there are no active groups or a restart interrupts delivery. It is not automatically retried after process restart. The saved timestamp is the only durable broadcast state. Older installations keep their name until `BOT_NAME` is configured. No other open decisions.
+- Known issues / not verified: real BotFather/profile changes, Telegram polling and delivery, enacting the systemd unit on a VM, DNS/TLS and the Cloudflare tunnel remain for live acceptance. The memory figure excludes OS, Docker and live traffic. The guide documents the later PostgreSQL cutover, which requires a separate data transfer if existing SQLite groups must be kept.
+- Manual test steps (Uzbek):
+  1. BotFather’da bot oching. `docs/LAUNCH.md` bo’yicha rasmni qo’ying, guruhlarga qo’shishga ruxsat bering va Windows’da sozlash skriptini bajaring.
+  2. `WEBAPP_URL=` bilan botni yoqing. Telegram’da `/start` va guruhda `/help` ni tekshiring. Botni qo’shish tugmasi chiqsin. Mini App tugmasi chiqmasin.
+  3. Sinov guruhida `/selftest`, keyin `/tezrejim on` qiling. O’yinni tugating va Story tugmasini bosing. Shaxsiyga kelgan rasmda avatarlar katta va qatorlar bir tekis bo’lsin.
+  4. Bot egasi shaxsiy chatda `/elon Sinov e’loni` yozsin. Bekor tugmasini tekshiring. Keyingi e’lonni tasdiqlang va guruh xabari hamda shaxsiy yakuniy raqamlarni ko’ring. Botni qayta yoqqanda ham ikkinchi e’lon 24 soat ichida ketmasin.
+  5. `/tezrejim off` qiling. VM tayyor bo’lganda `docs/DEPLOY_FREE.md` dagi zaxira qadami bilan tekshirilgan nusxa oling. Mini App sinovi uchun `docs/MINIAPP_TEST.md` dagi vaqtinchalik tunnel yo’lini ishlating.

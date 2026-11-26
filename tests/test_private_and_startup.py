@@ -9,8 +9,19 @@ from aiogram import Bot
 from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.base import BaseSession
 from aiogram.enums import ParseMode
-from aiogram.methods import DeleteWebhook, GetMe, SendMessage, SetMyCommands
-from aiogram.types import Message, Update, User
+from aiogram.methods import (
+    DeleteWebhook,
+    GetMe,
+    GetMyDescription,
+    GetMyName,
+    GetMyShortDescription,
+    SendMessage,
+    SetMyCommands,
+    SetMyDescription,
+    SetMyName,
+    SetMyShortDescription,
+)
+from aiogram.types import BotDescription, BotName, BotShortDescription, Message, Update, User
 from pydantic import SecretStr
 
 from bot import texts
@@ -38,7 +49,16 @@ class LocalTelegram(BaseSession):
         self.methods.append(method)
         if isinstance(method, GetMe):
             return User(id=123456789, is_bot=True, first_name="Oqibat", username="OqibatBot")
-        if isinstance(method, (SetMyCommands, DeleteWebhook)):
+        if isinstance(method, GetMyName):
+            return BotName(name="Old name")
+        if isinstance(method, GetMyDescription):
+            return BotDescription(description="")
+        if isinstance(method, GetMyShortDescription):
+            return BotShortDescription(short_description="")
+        if isinstance(
+            method,
+            (SetMyCommands, DeleteWebhook, SetMyName, SetMyDescription, SetMyShortDescription),
+        ):
             return True
         if isinstance(method, SendMessage):
             return Message(
@@ -133,7 +153,9 @@ async def test_global_handler_contains_exception(sessions, settings, caplog):
 
 async def test_bootstrap_registers_scopes_and_required_updates(database_url, settings):
     transport = LocalTelegram()
-    config = settings.model_copy(update={"database_url": SecretStr(database_url)})
+    config = settings.model_copy(
+        update={"database_url": SecretStr(database_url), "bot_name": "Davra test"}
+    )
 
     def bot_factory(**kwargs):
         assert kwargs["default"].parse_mode == ParseMode.HTML
@@ -151,6 +173,7 @@ async def test_bootstrap_registers_scopes_and_required_updates(database_url, set
         "help",
         "oyinlar",
         "stats",
+        "elon",
         "maxfiylik",
         "malumotlarimni_ochir",
     ]
@@ -164,6 +187,13 @@ async def test_bootstrap_registers_scopes_and_required_updates(database_url, set
         "poll_answer",
     }
     assert transport.closed
+    assert [m.name for m in transport.methods if isinstance(m, SetMyName)] == [config.bot_name]
+    assert [m.description for m in transport.methods if isinstance(m, SetMyDescription)] == [
+        texts.PROFILE_DESCRIPTION
+    ]
+    assert [
+        m.short_description for m in transport.methods if isinstance(m, SetMyShortDescription)
+    ] == [texts.PROFILE_SHORT.format(instagram=config.instagram_handle)]
 
 
 async def test_username_mismatch_prevents_polling(database_url, settings):

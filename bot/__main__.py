@@ -29,6 +29,7 @@ from bot.handlers.owner import create_router as create_owner_router
 from bot.handlers.private import create_router
 from bot.handlers.settings import create_router as create_settings_router
 from bot.handlers.stats import create_router as create_stats_router
+from bot.services.profile import sync_profile
 from bot.services.runtime import ScaleMiddleware, ScaleRuntime
 from bot.services.sender import Sender
 from bot.services.webapp import polling_webapp
@@ -64,6 +65,7 @@ async def register_commands(bot: Bot, sender: Sender) -> None:
         BotCommand(command="help", description=texts.HELP_DESCRIPTION),
         BotCommand(command="oyinlar", description=texts.GAME_CATALOG_DESCRIPTION),
         BotCommand(command="stats", description=texts.OWNER_STATS_DESCRIPTION),
+        BotCommand(command="elon", description=texts.ANNOUNCEMENT_DESCRIPTION),
         BotCommand(command="maxfiylik", description=texts.PRIVACY_DESCRIPTION),
         BotCommand(command="malumotlarimni_ochir", description=texts.ERASE_DESCRIPTION),
     ]
@@ -86,7 +88,9 @@ async def register_commands(bot: Bot, sender: Sender) -> None:
 
 async def run(settings: Settings, *, check_only: bool = False) -> None:
     engine = create_engine(
-        settings.database_url.get_secret_value(), pool_size=settings.db_pool_size
+        settings.database_url.get_secret_value(),
+        pool_size=settings.db_pool_size,
+        sqlite_wal=settings.environment == "lite",
     )
     try:
         async with engine.connect() as connection:
@@ -116,6 +120,7 @@ async def run(settings: Settings, *, check_only: bool = False) -> None:
                 raise RuntimeError("BOT_USERNAME does not match the token's bot")
             async with ScaleRuntime(sessions, bot, settings) as runtime:
                 await register_commands(bot, runtime.sender)
+                await sync_profile(bot, runtime.sender, settings)
                 dispatcher = create_dispatcher()
                 dispatcher.update.outer_middleware(ScaleMiddleware(runtime))
                 workflow = {

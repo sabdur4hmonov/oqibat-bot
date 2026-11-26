@@ -706,6 +706,29 @@ fixture-bank tests and count-independent real-data validation pass, Story layout
 regressions/previews and apostrophe checks pass, full pytest/Ruff/offline startup,
 honest PROGRESS entry, commit/push, then stop. No review ZIP.
 
+### Phase 28 — Launch readiness
+Use configurable brand name, bot username, Instagram and planned domain examples.
+Sync name and both descriptions against Telegram on startup, with bounded,
+nonfatal failures. Register /elon as an owner-only private flow with escaped
+preview, confirm/cancel and a persistent rolling 24-hour limit across restarts.
+Fan out in bounded chat-ID batches through the lowest Sender priority, report
+sent/failed/skipped, mark Forbidden chats inactive via Sender, and keep the
+broadcast transient after an accepted confirmation.
+Allow domainless polling with no Mini App buttons when WEBAPP_URL is unset.
+Document the optional Windows Cloudflare quick tunnel. Add SQLite WAL/busy
+timeout lite polling for a small VM, Compose and systemd examples, online daily
+SQLite backup instructions, and measure Linux process RSS with 1,000 simulated
+chats. Check Oracle and Google free-tier terms against dated official sources.
+Add Windows setup/run scripts and a three-command README quick start. Generate
+six Pillow launch assets with the card palette and bundled font. Use the Story
+area for larger evenly spaced rows and avatars, and refresh card previews.
+Document the launch sequence in Uzbek from BotFather to the first five groups.
+**Accept:** mock startup/metadata, Mini App visibility, broadcast authorization,
+limits/concurrency/failure, SQLite/backup and rendering regressions, generated
+assets, placeholder-only pytest/Ruff and local lite verification. Real Telegram,
+tunnel and cloud deployment require later manual checks. Log Phase 28, commit,
+push and stop.
+
 ### Later (not now)
 Additional Mini App interactions beyond the read-only scope and further game features.
 

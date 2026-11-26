@@ -34,11 +34,12 @@ class DatabaseSettings(BaseSettings):
 
 class Settings(DatabaseSettings):
     bot_token: SecretStr
+    bot_name: str | None = Field(default=None, min_length=1, max_length=64)
     bot_username: str
     instagram_handle: str
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     owner_id: int = Field(gt=0)
-    environment: Literal["development", "production"] = "development"
+    environment: Literal["development", "lite", "production"] = "development"
     db_pool_size: int = Field(default=15, ge=10, le=20)
     use_webhook: bool = False
     webhook_url: str | None = None
@@ -47,6 +48,11 @@ class Settings(DatabaseSettings):
     webhook_port: int = Field(default=8080, ge=1, le=65535)
     result_cards_enabled: bool = True
     webapp_url: str | None = None
+
+    @field_validator("bot_name", mode="before")
+    @classmethod
+    def normalize_name(cls, value):
+        return value.strip() if isinstance(value, str) else value
 
     @field_validator("webapp_url", mode="before")
     @classmethod
@@ -69,6 +75,12 @@ class Settings(DatabaseSettings):
 
     @model_validator(mode="after")
     def validate_runtime(self):
+        if self.environment == "lite" and (
+            not self.database_url.get_secret_value().startswith("sqlite+aiosqlite://")
+            or self.use_webhook
+            or self.webapp_url
+        ):
+            raise ValueError("Lite requires SQLite and polling with WEBAPP_URL empty")
         if self.environment == "production" and not self.database_url.get_secret_value().startswith(
             "postgresql+asyncpg://"
         ):

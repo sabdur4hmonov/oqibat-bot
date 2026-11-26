@@ -68,6 +68,7 @@ class Chat(Timestamps, Base):
         CheckConstraint("penalty_mode IN ('off', 'points', 'mute', 'kick')", name="penalty_mode"),
         CheckConstraint("mute_days IN (1, 3, 7)", name="mute_days"),
         CheckConstraint("kick_after_misses > 0", name="kick_after_misses"),
+        Index("ix_chats_active_id", "is_active", "id"),
     )
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
     title: Mapped[str] = mapped_column(String(255))
@@ -248,3 +249,10 @@ class GameSession(Timestamps, Base):
     state: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     started_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
     phase_deadline_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), index=True)
+
+
+class AnnouncementLimit(Base):
+    __tablename__ = "announcement_limit"
+    __table_args__ = (CheckConstraint("id = 1", name="singleton"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime())

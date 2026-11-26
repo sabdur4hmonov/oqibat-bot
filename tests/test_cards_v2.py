@@ -42,7 +42,7 @@ def test_every_card_type_dimensions_and_no_missing_glyph_text(kind, story):
 
 
 @pytest.mark.parametrize("story", [False, True])
-def test_card_rows_are_compact_and_visually_centered_with_a_close_title(story):
+def test_card_rows_are_visually_centered_with_a_close_title(story):
     original_text = ImageDraw.ImageDraw.text
     original_rectangle = ImageDraw.ImageDraw.rounded_rectangle
     drawn, rectangles = [], []
@@ -57,8 +57,8 @@ def test_card_rows_are_compact_and_visually_centered_with_a_close_title(story):
             rectangles.append(xy)
         return original_rectangle(draw, xy, *args, **kwargs)
 
-    rows = [("G’ani poygachi", 120), ("Ali", -12), ("Sardorbek", 7)]
-    labels = ["Oqibat ustasi", "Faol", "Yangi a’zo"]
+    rows = [("G’ani poygachi", 120), ("Ali", -12), ("Sardorbek", 7), ("Vali", 5), ("Lola", 2)]
+    labels = ["Oqibat ustasi", "Faol", "Yangi a’zo", "Sinovchi", "Davra yulduzi"]
     with (
         patch.object(ImageDraw.ImageDraw, "text", record_text),
         patch.object(ImageDraw.ImageDraw, "rounded_rectangle", record_rectangle),
@@ -68,7 +68,7 @@ def test_card_rows_are_compact_and_visually_centered_with_a_close_title(story):
     assert next(bounds[1] for value, bounds in drawn if value == "Natijalar") < 230
     assert len(rectangles) == len(rows)
     for (name, score), label, (_, top, _, bottom) in zip(rows, labels, rectangles, strict=True):
-        assert bottom - top <= 120
+        assert (bottom - top >= 220) if story else (bottom - top <= 120)
         center = (top + bottom) / 2
         name_box = next(bounds for value, bounds in drawn if value == name)
         label_box = next(bounds for value, bounds in drawn if value == label)
@@ -76,6 +76,9 @@ def test_card_rows_are_compact_and_visually_centered_with_a_close_title(story):
         assert abs((name_box[1] + label_box[3]) / 2 - center) <= 1
         assert abs((score_box[1] + score_box[3]) / 2 - center) <= 1
         assert top < name_box[1] < name_box[3] < label_box[1] < label_box[3] < bottom
+    if story:
+        assert rectangles[0][1] < 330 and rectangles[-1][3] > 1600
+        assert max(b[1] - a[3] for a, b in zip(rectangles[:-1], rectangles[1:], strict=True)) < 30
 
 
 def png():

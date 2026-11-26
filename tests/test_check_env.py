@@ -245,15 +245,18 @@ async def test_full_checker_success_and_telegram_failure_still_checks_db(
 
 
 def test_cli_main_exit_codes_and_unexpected_errors_do_not_print_secrets(capsys):
-    with patch.object(check_env, "check_environment", new=AsyncMock(return_value=0)):
+    with patch.object(
+        check_env, "check_environment", new=AsyncMock(return_value=0)
+    ) as checker:
         with pytest.raises(SystemExit) as exit_result:
-            check_env.main()
+            check_env.main(["--offline"])
     assert exit_result.value.code == 0
+    checker.assert_awaited_once_with(offline=True)
     with patch.object(
         check_env, "check_environment", new=AsyncMock(side_effect=RuntimeError(TOKEN))
     ):
         with pytest.raises(SystemExit) as exit_result:
-            check_env.main()
+            check_env.main([])
     assert exit_result.value.code == 1
     assert TOKEN not in capsys.readouterr().out
 

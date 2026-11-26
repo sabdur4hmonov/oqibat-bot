@@ -1,5 +1,6 @@
 """Read-only preflight: python scripts/check_env.py. Never prints credentials."""
 
+import argparse
 import asyncio
 import os
 import re
@@ -131,7 +132,7 @@ async def check_database(settings, root=ROOT, emit=print) -> bool:
     return ready
 
 
-async def check_environment(root=ROOT, emit=print) -> int:
+async def check_environment(root=ROOT, emit=print, *, offline=False) -> int:
     env_file = root / ".env"
     if not env_file.is_file() and not all(os.environ.get(key) for key in REQUIRED_ENV):
         emit(texts.ENV_FILE_MISSING)
@@ -149,15 +150,22 @@ async def check_environment(root=ROOT, emit=print) -> int:
         return 1
     emit(texts.ENV_SETTINGS_OK)
     # Run both independent probes, so a Telegram error does not hide a DB problem.
-    telegram_ok = await check_telegram(settings, emit)
+    if offline:
+        emit(texts.ENV_OFFLINE)
+        telegram_ok = True
+    else:
+        telegram_ok = await check_telegram(settings, emit)
     database_ok = await check_database(settings, root, emit)
     emit(texts.ENV_CHECK_OK if telegram_ok and database_ok else texts.ENV_CHECK_FAILED)
     return 0 if telegram_ok and database_ok else 1
 
 
-def main() -> None:
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--offline", action="store_true")
+    args = parser.parse_args(argv)
     try:
-        code = asyncio.run(check_environment())
+        code = asyncio.run(check_environment(offline=args.offline))
     except KeyboardInterrupt:
         print(texts.ENV_CHECK_CANCELLED)
         code = 130

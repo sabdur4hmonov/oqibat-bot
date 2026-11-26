@@ -25,6 +25,7 @@ class Priority(IntEnum):
     GAME = 0
     CHALLENGE = 1
     BULK = 2
+    ANNOUNCEMENT = 3
 
 
 class Clock:
