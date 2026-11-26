@@ -809,3 +809,19 @@
   2. Avval **Bekor**, keyin yangi /elon bilan **Yuborish** ni bosing. Sinov guruhiga xuddi shu rasm va tugma kelsin, shaxsiyga hisobot kelsin.
   3. Guruhda /viktorina boshlab, shu payt reklama yuboring: reklama o’yin tugagach kelsin, o’yin xabarlari kechikmasin.
   4. Bir kunda 4 marta reklama yuboring: 4-si shu guruhga bormasin, hisobotda "Kunlik limit: 1" chiqsin.
+
+### Phase 30 — Easier onboarding — 2026-11-27
+
+- Status: done for implementation and local verification; live acceptance manual. Implemented by Claude directly at the owner's request.
+- What was built:
+  - `bot/services/auto_join.py`: before each update's handler, a game command in a group (`/viktorina`, `/duel`, `/tanla`, `/krokodil`, `/hyj`, `/mafia`, `/yashirin`, `/kimaytdi`, `/telefon`, `/eslaysizmi`, `/fosh`, `/tqq`, `/sontop`, `/matematika`), a game button (`da dg hc hg kw ks mf pg qm rp` prefixes), a quiz poll answer, or a private `/start <game link>` joins the user if they are not yet a participant. Private links verify group membership with getChatMember first. One short group notice per new player. Failures are logged and never block the update.
+  - Explicit `/chiqish` sets `memberships.opted_out_at` (migration `c130a5aa0030`); such members are never auto-joined; `/qoshilish` clears it. Non-game commands and normal chatter never enroll anyone.
+  - Texts: /start explains 3 steps; add button «➕ Guruhga qo’shish»; welcome points to /oyinlar; a bot added without admin rights posts numbered steps (`NEED_ADMIN_WELCOME`). Short `NEED_ADMIN` stays for popups (200-char limit).
+  - `scripts/run.ps1` runs `alembic upgrade head` before starting, so `git pull` + run is enough.
+  - INSTAGRAM_HANDLE is optional; empty hides the "Muallif" line.
+- Tests: **754 passed, 4 skipped**, Ruff passes. New `tests/test_auto_join.py`; tests that used an un-joined user 77 as "no consent" now opt that user out explicitly first.
+- Deviations: playing a game now means consent to also receive random daily tasks; the notice says so and names /chiqish.
+- Manual test steps (Uzbek):
+  1. Botni yangi guruhga oddiy a’zo qilib qo’shing: raqamlangan "admin qiling" xabari chiqsin. Admin qiling: xush kelibsiz xabari chiqsin.
+  2. Hech qanday tugma bosmagan do’stingiz `/viktorina` yozsin: o’yin darrov boshlansin, guruhda bir marta "davraga qo’shildi" xabari chiqsin.
+  3. U `/chiqish` qilsin va yana o’yin boshlasin: endi "avval qo’shiling" degan javob chiqsin.

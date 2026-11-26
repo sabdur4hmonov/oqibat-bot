@@ -85,6 +85,7 @@ async def test_deep_link_only_lobby_edits_optin_and_global_join_race(game_app, s
     first = runtime.game_cache.main(-1)
     board = next(m for m in transport.methods if isinstance(m, SendMessage) and "Mafia" in m.text)
     assert board.reply_markup.inline_keyboard[0][0].url.endswith(f"start=mafia_{first.id}")
+    await runtime.groups.membership(-1, tg_user(77), opted_in=False)  # explicit /chiqish
     await feed(start_link(first.id, 77))
     assert transport.methods[-1].text == texts.MAFIA_OPT_IN
     async with sessions.begin() as session:

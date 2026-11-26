@@ -188,6 +188,7 @@ async def test_invalid_invited_players_do_not_create_sessions(game_app, target):
     await start(game_app, target=target)
     assert runtime.game_cache.main(-1) is None
     assert transport.methods[-1].text == texts.DUEL_INVALID_TARGET
+    await runtime.groups.membership(-1, tg_user(77), opted_in=False)  # explicit /chiqish
     await feed(command_update("/tqq", user_id=77))
     assert transport.methods[-1].text == texts.GAME_JOIN_FIRST
 

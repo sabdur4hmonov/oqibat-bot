@@ -12,6 +12,7 @@ from bot.services.achievements import Achievements
 from bot.services.activity import ActivityBuffer
 from bot.services.admin_cache import AdminCache
 from bot.services.announcements import Announcements
+from bot.services.auto_join import AutoJoin
 from bot.services.challenges import ChallengeService
 from bot.services.content import ContentLibrary
 from bot.services.daily import DailyService
@@ -96,6 +97,7 @@ class ScaleRuntime:
         self.groups = GroupRepository(
             sessions, self.locks, self.pending, self.participants, self.game_cache
         )
+        self.auto_join = AutoJoin(self)
         self.setting_prompts = SettingPrompts()
         self.content = ContentLibrary()
         self.game_hub.private_contexts = self.private_contexts
@@ -357,6 +359,7 @@ class ScaleMiddleware(BaseMiddleware):
             and event.chat_member.new_chat_member.user.id in self.runtime.owner_tools.deleted
         ):
             return None
+        await self.runtime.auto_join.before(event)
         result = await handler(event, data)
         if event.my_chat_member:
             from bot.utils.admin import member_is_active, member_is_admin

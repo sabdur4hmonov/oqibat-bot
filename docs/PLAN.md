@@ -742,6 +742,16 @@ up to 20 minutes. Sender: background priorities (BULK, ANNOUNCEMENT) may hold at
 of 25 concurrent request slots so game/challenge messages always get a slot. Tests cover
 parsing, reply/copy flow, cap/quiet/busy/defer, gap persistence and slot reservation.
 
+### Phase 30 — Easier onboarding
+Owner request: people do not understand how to start. Playing is now enough to join:
+the first game command, game button, quiz answer or private game link auto-joins the
+user (private links verify group membership with getChatMember) and the group sees one
+short notice. An explicit /chiqish is remembered in `memberships.opted_out_at`
+(migration `c130a5aa0030`) and is never overridden; /qoshilish clears it. /start explains
+the 3 steps, the add button reads «➕ Guruhga qo’shish», the welcome points to /oyinlar,
+and a bot added without admin rights posts numbered steps to make it admin.
+`run.ps1` applies pending migrations before starting.
+
 ### Later (not now)
 Additional Mini App interactions beyond the read-only scope and further game features.
 

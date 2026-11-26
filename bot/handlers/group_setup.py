@@ -17,7 +17,7 @@ async def bot_membership(event: ChatMemberUpdated, sender, groups, quick_setup) 
     was_active = member_is_active(event.old_chat_member)
     was_admin = member_is_admin(event.old_chat_member)
     if not was_active or was_admin != chat.bot_is_admin:
-        text = texts.WELCOME_GROUP if chat.bot_is_admin else texts.NEED_ADMIN
+        text = texts.WELCOME_GROUP if chat.bot_is_admin else texts.NEED_ADMIN_WELCOME
         sent = await sender.send(
             chat.id,
             lambda: event.bot.send_message(

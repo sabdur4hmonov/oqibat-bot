@@ -222,6 +222,7 @@ async def test_math_simultaneous_correct_and_foreign_outsider_bot_callbacks(game
     feed, _, runtime = game_app
     game = await start(game_app, "math")
     option = game.state["questions"][0]["correct"]
+    await runtime.groups.membership(-1, tg_user(77), opted_in=False)  # explicit /chiqish
     for user in (77,):
         await tap(game_app, game, user, option)
     update = callback(f"qm:{game.id}:1:{option}", 2)

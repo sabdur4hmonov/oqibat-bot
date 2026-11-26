@@ -117,7 +117,7 @@ async def group_app(sessions, settings, fake_clock, fixture_content):
 async def test_add_without_admin_promote_remove_readd(group_app, sessions):
     feed, transport, runtime = group_app
     await feed(bot_update("member"))
-    assert transport.methods[-1].text == texts.NEED_ADMIN
+    assert transport.methods[-1].text == texts.NEED_ADMIN_WELCOME
     await feed(bot_update("administrator", "member"))
     assert transport.methods[-1].text == texts.WELCOME_GROUP
     assert transport.methods[-1].reply_markup.inline_keyboard[0][0].callback_data == "join"

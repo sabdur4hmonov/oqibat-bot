@@ -112,6 +112,8 @@ class Membership(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True, index=True)
     opted_in: Mapped[bool] = mapped_column(Boolean, default=False)
     opted_in_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    # Set by an explicit /chiqish; such members are never auto-joined by playing.
+    opted_out_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
     last_seen_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), index=True)
     last_picked_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
     consecutive_misses: Mapped[int] = mapped_column(Integer, default=0)

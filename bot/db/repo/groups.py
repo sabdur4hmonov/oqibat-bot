@@ -67,6 +67,7 @@ class GroupRepository:
                 if opted_in is not None:
                     member.opted_in = opted_in
                     member.opted_in_at = utc_now() if opted_in else None
+                    member.opted_out_at = None if opted_in else utc_now()
                 if not active:
                     member.opted_in = False
                     member.opted_in_at = None

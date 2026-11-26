@@ -82,6 +82,7 @@ kamida 4 ta turli so‘z tayyorlang: repodagi uchta namuna formatni ko‘rsatadi
   `TEZREJIM · vaqtlar ×0.1` chiqadi. O‘yin ochiq bo‘lsa on/off almashtirish rad etiladi.
   Ikkinchi odatiy guruhdagi o‘yin tezlashmasin; qayta ishga tushganda tanlov saqlansin.
 - [ ] A/B/C `/qoshilish` yoki qo‘shilish tugmasini bossin; yana bosib ko‘rsin.
+- [ ] Yangi odam D hech narsa bosmasdan `/viktorina` yozsin: o‘yin boshlansin va guruhda «D davraga qo‘shildi» xabari bir marta chiqsin. `/chiqish` qilgan odam o‘yin boshlasa, avtomatik qo‘shilmasin.
   **Natija:** har kim bir marta ro‘yxatga olinadi, takror bosish dubl yaratmaydi.
 - [ ] B `/chiqish` qilsin; keyin yangi rozilik bilan qayta qo‘shilsin.
   **Natija:** chiqqanda yangi tasodifiy vazifa/o‘yinga olinmaydi; qayta qo‘shilish ishlaydi.

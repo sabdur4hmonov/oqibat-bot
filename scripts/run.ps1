@@ -13,6 +13,13 @@ if (-not (Test-Path -LiteralPath $Python -PathType Leaf) -or
 Push-Location -LiteralPath $Root
 try {
     . (Join-Path $Root '.venv\Scripts\Activate.ps1')
+    # After `git pull` the database may need new tables/columns; this is a no-op otherwise.
+    Write-Host "Baza yangilanishi tekshirilmoqda."
+    & $Python -m alembic upgrade head
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Bazani yangilab bo’lmadi. Xato matnini nusxalab yuboring."
+        exit 1
+    }
     if ($Check) {
         Write-Host "Mahalliy sozlamalar va baza tekshirilmoqda."
         & $Python -m bot --check

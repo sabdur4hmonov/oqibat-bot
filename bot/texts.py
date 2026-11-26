@@ -344,7 +344,7 @@ CARD_GAME_TITLES = {
     "hyj": "Haqiqat yoki jasorat",
     "mafia": "Mafia g’oliblari",
 }
-ADD_TO_GROUP = "Botni guruhingizga qo’shing"
+ADD_TO_GROUP = "➕ Guruhga qo’shish"
 OPEN_WEBAPP = "Ilovani ochish"
 CONTENT_DESCRIPTION = "Oqibat matn banklarini tekshirish (internet va .env kerak emas)."
 CONTENT_DIRECTORY = "Tekshiriladigan data papkasi"
@@ -560,9 +560,22 @@ def env_retry_after(seconds):
 
 JOIN_BUTTON = "O’yinga qo’shilish"
 WELCOME_GROUP = (
-    "<b>Guruhda oqibat bo’lsin!</b> 👋\nO’yinlar va vazifalarda "
-    + "qatnashish uchun quyidagi tugmani bosing. Istalgan vaqtda "
-    + "/chiqish bilan chiqishingiz mumkin."
+    "<b>Guruhda oqibat bo’lsin!</b> 👋\nO’ynash uchun /oyinlar ni bosing: birinchi "
+    + "o’yiningizda davraga o’zingiz qo’shilasiz. Tugma orqali ham qo’shilsa bo’ladi. "
+    + "Istalgan vaqtda /chiqish bilan chiqasiz."
+)
+AUTO_JOINED = (
+    "✅ <b>{name}</b> davraga qo’shildi! Endi o’yin va vazifalarda qatnashadi. "
+    "Chiqish: /chiqish"
+)
+NEED_ADMIN_WELCOME = (
+    "👋 Salom! Men guruhga qo’shildim, lekin ishlashim uchun meni <b>admin</b> qiling:\n\n"
+    "1. Guruh nomini bosing → ✏️ <b>Tahrirlash</b>\n"
+    "2. <b>Administratorlar</b> → <b>Administrator qo’shish</b>\n"
+    "3. Ro’yxatdan meni tanlang va <b>Saqlash</b> ni bosing.\n\n"
+    "Shundan keyin o’yinlar darrov ishlaydi 🎮\n"
+    "Maslahat: keyingi safar botni shaxsiy chatdagi «Guruhga qo’shish» tugmasi orqali "
+    "qo’shing, shunda admin huquqi o’zi so’raladi."
 )
 NEED_ADMIN = (
     "Ishlashim uchun meni guruh admini qiling: guruh nomi → "
@@ -1481,9 +1494,14 @@ def start_text(first_name: str, instagram_handle: str) -> str:
         + "! 👋\n\n<b>"
         + format(SLOGAN, "")
         + (
-            "</b>\nMen Oqibat — davrangizning boshlovchisiman. Do’stlarni "
-            + "birga yig’amiz!\nVazifa, viktorina, duel — birga sinab ko’ramiz!"
-            + "\n\nYordam: /help"
+            "</b>\nMen guruhingiz davrakashiman: viktorina, Mafia, Krokodil, duel va "
+            + "kunlik vazifalar bilan do’stlarni birga yig’aman.\n\n"
+            + "<b>3 qadamda boshlang:</b>\n"
+            + "1. Pastdagi «➕ Guruhga qo’shish» tugmasini bosing\n"
+            + "2. Guruhni tanlang va admin huquqini tasdiqlang\n"
+            + "3. Guruhda /oyinlar ni bosing va o’ynang 🎮\n\n"
+            + "Ro’yxatdan o’tish shart emas: birinchi o’yinda o’zingiz qo’shilasiz.\n"
+            + "Yordam: /help"
         )
         + author_footer(instagram_handle)
     )

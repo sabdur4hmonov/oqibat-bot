@@ -161,6 +161,7 @@ async def test_reply_duel_only_target_can_accept_and_button_spam_is_serialized(g
 
 async def test_quiz_five_polls_scores_answers_and_edits_one_final_board(game_app, sessions):
     feed, transport, runtime = game_app
+    await runtime.groups.membership(-1, tg_user(77), opted_in=False)  # explicit /chiqish
     await feed(command_update("/viktorina"))
     for question in range(5):
         game = runtime.game_cache.main(-1)
