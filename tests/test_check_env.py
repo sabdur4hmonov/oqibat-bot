@@ -215,9 +215,9 @@ async def test_invalid_env_reports_all_fields_without_values_or_traceback(tmp_pa
     )
     assert await check_env.check_environment(tmp_path, output.append) == 1
     messages = "\n".join(output)
-    assert all(
-        field in messages for field in ("BOT_TOKEN", "BOT_USERNAME", "OWNER_ID", "INSTAGRAM_HANDLE")
-    )
+    assert all(field in messages for field in ("BOT_TOKEN", "BOT_USERNAME", "OWNER_ID"))
+    # INSTAGRAM_HANDLE is optional: a missing one is not an error.
+    assert "INSTAGRAM_HANDLE" not in messages
     assert "PRIVATE_SECRET" not in messages and "Traceback" not in messages
 
 
@@ -280,3 +280,20 @@ def test_script_launches_from_other_directory_with_missing_env(tmp_path):
     )
     assert result.returncode == 1
     assert texts.ENV_FILE_MISSING in result.stdout and "Traceback" not in result.stderr
+
+
+def test_instagram_handle_is_optional_and_hidden_when_empty():
+    from bot.config import Settings
+
+    settings = Settings(
+        _env_file=None,
+        bot_token="123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        bot_username="DavrakashUzBot",
+        owner_id=1,
+        instagram_handle="",
+    )
+    assert settings.instagram_handle == ""
+    assert "Muallif" not in texts.start_text("Ali", "")
+    assert "Muallif: @oqibat.davra" in texts.start_text("Ali", "oqibat.davra")
+    assert texts.card_watermark("") == "Oqibat"
+    assert texts.author_footer(None) == ""

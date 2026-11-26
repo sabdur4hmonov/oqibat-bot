@@ -38,7 +38,7 @@ try {
                     exit 1
                 }
                 $OwnerId = Read-Host -Prompt 'OWNER_ID (Telegram raqamli ID)'
-                $Instagram = (Read-Host -Prompt 'INSTAGRAM_HANDLE (Enter = .env.example)').Trim()
+                $Instagram = (Read-Host -Prompt 'INSTAGRAM_HANDLE (hali yo’q bo’lsa Enter bosing)').Trim()
                 $Instagram = $Instagram -replace '^@', ''
                 if ($OwnerId -cnotmatch '^[1-9][0-9]*$' -or
                     ($Instagram -and $Instagram -cnotmatch '^[A-Za-z0-9_.]{1,30}$')) {
@@ -47,9 +47,8 @@ try {
                 }
                 $Config = $Config -replace '(?m)^BOT_TOKEN=.*$', "BOT_TOKEN=$Token"
                 $Config = $Config -replace '(?m)^OWNER_ID=.*$', "OWNER_ID=$OwnerId"
-                if ($Instagram) {
-                    $Config = $Config -replace '(?m)^INSTAGRAM_HANDLE=.*$', "INSTAGRAM_HANDLE=$Instagram"
-                }
+                # Empty keeps the handle blank: the bot never advertises an unclaimed account.
+                $Config = $Config -replace '(?m)^INSTAGRAM_HANDLE=.*$', "INSTAGRAM_HANDLE=$Instagram"
             } finally {
                 [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($Pointer)
                 $Secret.Dispose()

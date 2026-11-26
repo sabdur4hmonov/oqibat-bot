@@ -268,6 +268,7 @@ PROFILE_DESCRIPTION = (
     "So’ng /oyinlar bilan boshlang. " + SLOGAN + "!"
 )
 PROFILE_SHORT = SLOGAN + "! O’yinlar va vazifalar. Instagram: @{instagram}"
+PROFILE_SHORT_NO_INSTAGRAM = SLOGAN + "! Guruhingiz uchun o’yinlar va vazifalar."
 ANNOUNCEMENT_DESCRIPTION = "Barcha guruhlarga reklama yuborish (faqat egasi)"
 ANNOUNCEMENT_USAGE = (
     "<b>📣 Reklama yuborish</b>\n\n"
@@ -1461,12 +1462,16 @@ def group_help(instagram_handle=None) -> str:
             + "20:00–21:00. Tinch vaqtda avtomatik xabar/vazifalar kutiladi."
         )
     )
-    footer = f"\n\nMuallif: @{escape(instagram_handle)}" if instagram_handle else ""
-    return f"<b>{SLOGAN}!</b>\n\n" + commands + details + footer
+    return f"<b>{SLOGAN}!</b>\n\n" + commands + details + author_footer(instagram_handle)
 
 
 def daily_post(template: str, group: str) -> str:
     return escape(template).replace("{group}", escape(group))
+
+
+def author_footer(instagram_handle) -> str:
+    """Empty until the owner sets INSTAGRAM_HANDLE, so no unclaimed handle is advertised."""
+    return f"\n\nMuallif: @{escape(instagram_handle)}" if instagram_handle else ""
 
 
 def start_text(first_name: str, instagram_handle: str) -> str:
@@ -1478,9 +1483,9 @@ def start_text(first_name: str, instagram_handle: str) -> str:
         + (
             "</b>\nMen Oqibat — davrangizning boshlovchisiman. Do’stlarni "
             + "birga yig’amiz!\nVazifa, viktorina, duel — birga sinab ko’ramiz!"
-            + "\n\nYordam: /help\n\nMuallif: @"
+            + "\n\nYordam: /help"
         )
-        + format(escape(instagram_handle), "")
+        + author_footer(instagram_handle)
     )
 
 
@@ -1531,8 +1536,8 @@ def weekly_summary(week, data, instagram_handle, *, compact=False):
         + format(data["missed"], "")
         + ". Hozir kutilmoqda: "
         + format(data["pending"], "")
-        + ".\n\nMuallif: @"
-        + format(escape(instagram_handle), "")
+        + "."
+        + author_footer(instagram_handle)
     )
 
 
@@ -1688,7 +1693,7 @@ def card_points(points):
 
 
 def card_watermark(instagram):
-    return f"@{instagram}"
+    return f"@{instagram}" if instagram else "Oqibat"
 
 
 def card_week(week):

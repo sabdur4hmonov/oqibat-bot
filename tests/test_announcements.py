@@ -120,6 +120,9 @@ async def test_preview_cancel_foreign_stale_and_owner_only(game_app):
 async def test_reply_to_any_owner_message_is_copied_with_button(game_app, sessions):
     feed, transport, runtime = game_app
     service = runtime.announcements
+    async with sessions.begin() as session:
+        chat = await session.get(Chat, -1)
+        chat.quiet_start = chat.quiet_end = time(0)  # no quiet hours, whatever the clock says
     copies = []
     original = transport.make_request
 

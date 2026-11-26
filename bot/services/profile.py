@@ -23,7 +23,12 @@ async def profile_request(method, **kwargs):
 async def sync_profile(bot, sender, settings):
     fields = [
         ("description", texts.PROFILE_DESCRIPTION),
-        ("short_description", texts.PROFILE_SHORT.format(instagram=settings.instagram_handle)),
+        (
+            "short_description",
+            texts.PROFILE_SHORT.format(instagram=settings.instagram_handle)
+            if settings.instagram_handle
+            else texts.PROFILE_SHORT_NO_INSTAGRAM,
+        ),
     ]
     if settings.bot_name:
         fields.insert(0, ("name", settings.bot_name))

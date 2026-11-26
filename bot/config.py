@@ -36,7 +36,7 @@ class Settings(DatabaseSettings):
     bot_token: SecretStr
     bot_name: str | None = Field(default=None, min_length=1, max_length=64)
     bot_username: str
-    instagram_handle: str
+    instagram_handle: str = ""
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     owner_id: int = Field(gt=0)
     environment: Literal["development", "lite", "production"] = "development"
@@ -118,8 +118,8 @@ class Settings(DatabaseSettings):
 
     @field_validator("bot_username", "instagram_handle", mode="before")
     @classmethod
-    def normalize_handle(cls, value: str) -> str:
-        return value.strip().removeprefix("@")
+    def normalize_handle(cls, value: str | None) -> str:
+        return (value or "").strip().removeprefix("@")
 
     @field_validator("bot_username")
     @classmethod
@@ -133,7 +133,7 @@ class Settings(DatabaseSettings):
     @field_validator("instagram_handle")
     @classmethod
     def validate_instagram_handle(cls, value: str) -> str:
-        if not re.fullmatch(r"[A-Za-z0-9_.]{1,30}", value):
+        if value and not re.fullmatch(r"[A-Za-z0-9_.]{1,30}", value):
             raise ValueError("Invalid INSTAGRAM_HANDLE")
         return value
 

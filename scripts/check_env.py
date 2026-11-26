@@ -14,7 +14,7 @@ from bot import texts  # noqa: E402
 
 # Missing setup needs no SDK imports or network stack. This also keeps the CLI
 # responsive on Windows while antivirus scans a cold Python environment.
-REQUIRED_ENV = ("BOT_TOKEN", "BOT_USERNAME", "INSTAGRAM_HANDLE", "OWNER_ID")
+REQUIRED_ENV = ("BOT_TOKEN", "BOT_USERNAME", "OWNER_ID")
 
 if (
     __name__ == "__main__"
