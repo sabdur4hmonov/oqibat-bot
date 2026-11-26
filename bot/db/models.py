@@ -256,3 +256,13 @@ class AnnouncementLimit(Base):
     __table_args__ = (CheckConstraint("id = 1", name="singleton"),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     started_at: Mapped[datetime] = mapped_column(UTCDateTime())
+
+
+class AdDelivery(Base):
+    """One row per owner ad delivered to a group; used for the per-chat daily cap."""
+
+    __tablename__ = "ad_deliveries"
+    __table_args__ = (Index("ix_ad_deliveries_chat_sent", "chat_id", "sent_at"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    chat_id: Mapped[int] = mapped_column(BigInteger)
+    sent_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)

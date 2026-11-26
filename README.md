@@ -184,10 +184,19 @@ hidden in configuration representations/errors and redacted in runtime logs.
 BotFather assigns the username. On startup the bot compares its default visible
 name and descriptions with Telegram and updates changed fields. A failed profile
 update logs a warning. An older `.env` without `BOT_NAME` keeps the existing name.
-The owner can send `/elon <matn>` in private, review the preview and confirm or cancel.
-An accepted broadcast uses the lowest outbound priority and consumes one rolling
-24-hour allowance, including after restart. The final private report counts sent,
-failed and skipped recipients from the broadcast.
+**Ads / announcements (`/elon`, alias `/reklama`).** In private, the owner sends the ad
+as a normal message (text, photo, video, voice, round video; formatting and links are
+kept) and replies to it with `/elon`, optionally `/elon Button text | https://link` to add
+a URL button. Plain text also works: `/elon text`, with an optional last line
+`Button | https://link`. The bot shows the exact ad, the number of active groups and
+**Yuborish / Bekor** buttons. Delivery copies the message to every active group at the
+lowest outbound priority; background work may hold at most 15 of the 25 request slots,
+so games never wait behind ads. Each group gets at most `ADS_MAX_PER_CHAT_PER_DAY` ads per
+24 hours (default 3), groups in quiet hours are skipped (`ADS_RESPECT_QUIET_HOURS`), and
+groups with a running game get the ad after the game ends (retried for up to 20 minutes).
+`ADS_MIN_GAP_MINUTES` (default 0) sets an optional minimum gap between broadcasts; only
+one broadcast runs at a time. The private report counts sent, failed, waiting-for-game,
+quiet, capped and inactive groups.
 Direct runtime dependencies are pinned to tested installed versions in requirements.txt.
 Production installs only that file; development/tests install requirements-dev.txt,
 which includes runtime plus pytest/pytest-asyncio/ruff. Docker never installs the dev file.

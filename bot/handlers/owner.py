@@ -5,7 +5,7 @@ from aiogram.filters import Command
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from bot import texts
-from bot.services.announcements import announcement_body
+from bot.services.announcements import parse_button, parse_command
 
 
 async def privacy(message, bot, sender):
@@ -69,35 +69,58 @@ async def fast_mode(message, command, live_tools, bot, sender):
     await sender.send(message.chat.id, lambda: bot.send_message(message.chat.id, result))
 
 
-async def announce(message, command, announcements, bot, sender):
-    chat_id = message.chat.id
-    is_owner = message.from_user.id == announcements.owner_id
-    body = announcement_body(command.args) if is_owner else None
-    if body is None:
-        text = texts.ANNOUNCEMENT_USAGE if is_owner else texts.OWNER_ONLY
-        await sender.send(chat_id, lambda: bot.send_message(chat_id, text))
-        return
-    draft = announcements.preview(body)
-    keyboard = InlineKeyboardMarkup(
+def _control_keyboard(token):
+    return InlineKeyboardMarkup(
         inline_keyboard=[
             [
+                InlineKeyboardButton(text=texts.ANNOUNCEMENT_SEND, callback_data=f"elon:s:{token}"),
                 InlineKeyboardButton(
-                    text=texts.ANNOUNCEMENT_SEND, callback_data=f"elon:s:{draft.token}"
-                ),
-                InlineKeyboardButton(
-                    text=texts.ANNOUNCEMENT_CANCEL, callback_data=f"elon:c:{draft.token}"
+                    text=texts.ANNOUNCEMENT_CANCEL, callback_data=f"elon:c:{token}"
                 ),
             ]
         ]
     )
-    preview = await sender.send(
+
+
+async def announce(message, command, announcements, bot, sender):
+    chat_id = message.chat.id
+    reply = message.reply_to_message
+    say = lambda text: sender.send(chat_id, lambda: bot.send_message(chat_id, text))  # noqa: E731
+    if message.from_user.id != announcements.owner_id:
+        await say(texts.OWNER_ONLY)
+        return
+    if reply is not None:
+        if reply.from_user is None or reply.from_user.id != announcements.owner_id:
+            await say(texts.ANNOUNCEMENT_BAD_SOURCE)
+            return
+        args = (command.args or "").strip()
+        button = parse_button(args) if args else None
+        if args and button is None:
+            await say(texts.ANNOUNCEMENT_BAD_BUTTON)
+            return
+        draft = announcements.preview(source_message_id=reply.message_id, button=button)
+    else:
+        body, button, ok = parse_command(command.args)
+        if not ok:
+            await say(texts.ANNOUNCEMENT_BAD_BUTTON)
+            return
+        if body is None:
+            await say(texts.ANNOUNCEMENT_USAGE)
+            return
+        draft = announcements.preview(body, button=button)
+    shown = await sender.send(chat_id, lambda: announcements.render(chat_id, draft))
+    if not shown:
+        announcements.draft = None
+        await say(texts.ANNOUNCEMENT_PREVIEW_FAILED)
+        return
+    count = await announcements.active_groups()
+    text = texts.ANNOUNCEMENT_CONFIRM.format(count=count, cap=announcements.max_per_chat)
+    control = await sender.send(
         chat_id,
-        lambda: bot.send_message(
-            chat_id, texts.ANNOUNCEMENT_PREVIEW.format(text=body), reply_markup=keyboard
-        ),
+        lambda: bot.send_message(chat_id, text, reply_markup=_control_keyboard(draft.token)),
     )
-    if preview:
-        draft.message_id = preview.message_id
+    if control:
+        draft.message_id = control.message_id
 
 
 async def announce_action(callback, announcements, bot, sender):
@@ -111,8 +134,8 @@ async def announce_action(callback, announcements, bot, sender):
         await sender.answer_callback_query(bot, callback.id, text=texts.OWNER_ONLY, show_alert=True)
         return
     _, action, token = callback.data.split(":", 2)
-    body = announcements.take(token, message.message_id) if action in {"s", "c"} else None
-    if body is None:
+    draft = announcements.take(token, message.message_id) if action in {"s", "c"} else None
+    if draft is None:
         await sender.answer_callback_query(
             bot, callback.id, text=texts.ANNOUNCEMENT_EXPIRED, show_alert=True
         )
@@ -123,7 +146,7 @@ async def announce_action(callback, announcements, bot, sender):
     else:
         text = (
             texts.ANNOUNCEMENT_STARTED
-            if await announcements.start(body)
+            if await announcements.start(draft)
             else texts.ANNOUNCEMENT_LIMIT
         )
     await sender.send(
@@ -136,7 +159,7 @@ def create_router():
     router = Router(name="owner_privacy")
     router.message.register(privacy, Command("maxfiylik"))
     router.message.register(stats, F.chat.type == "private", Command("stats"))
-    router.message.register(announce, F.chat.type == "private", Command("elon"))
+    router.message.register(announce, F.chat.type == "private", Command("elon", "reklama"))
     router.callback_query.register(announce_action, F.data.regexp(r"^elon:[sc]:[\w-]+$"))
     router.message.register(
         erase_request, F.chat.type == "private", Command("malumotlarimni_ochir")

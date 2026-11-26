@@ -73,3 +73,33 @@ async def test_other_errors_do_not_crash_next_send(sessions):
 async def test_cancellation_propagates(sessions):
     with pytest.raises(asyncio.CancelledError):
         await Sender(sessions).send(1, AsyncMock(side_effect=asyncio.CancelledError))
+
+
+async def test_slow_background_sends_never_take_every_slot_from_games(sessions):
+    from bot.services.sender import MAX_ACTIVE, MAX_LOW_PRIORITY_ACTIVE, Priority
+
+    sender = Sender(sessions)
+    release = asyncio.Event()
+    started = []
+
+    async def slow_bulk():
+        started.append("bulk")
+        await release.wait()
+        return "bulk"
+
+    async def game():
+        started.append("game")
+        return "game"
+
+    bulk = [
+        asyncio.create_task(sender.send(-100 - i, slow_bulk, priority=Priority.ANNOUNCEMENT))
+        for i in range(MAX_ACTIVE + 5)
+    ]
+    for _ in range(50):
+        await asyncio.sleep(0)
+    assert started.count("bulk") == MAX_LOW_PRIORITY_ACTIVE
+    assert await asyncio.wait_for(sender.send(-1, game, priority=Priority.GAME), 1) == "game"
+    release.set()
+    assert await asyncio.gather(*bulk) == ["bulk"] * (MAX_ACTIVE + 5)
+    assert started.count("bulk") == MAX_ACTIVE + 5
+    await sender.close()

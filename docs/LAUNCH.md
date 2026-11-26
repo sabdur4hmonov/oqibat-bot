@@ -32,10 +32,12 @@ birinchi bosqichi polling bilan ishlaydi va domen talab qilmaydi.
 - [ ] `/tezrejim on` qiling va [LIVE_TEST.md](LIVE_TEST.md) bo’yicha o’yinlar,
   vazifa, reyting va Story tugmasini sinang. Ko’proq odam talab qiladigan
   o’yinlarga ro’yxatda ko’rsatilgan odamlarni qo’shing.
-- [ ] Faqat sinov guruhlari faol turganda shaxsiy chatda `/elon Sinov` yozing.
-  Avval **Bekor** ni sinang. Keyingi preview’ni tasdiqlang va yakuniy
-  yuborildi/xato/o’tkazildi sonlarini tekshiring. Ikkinchi tasdiq sutkalik
-  limitga tushsin.
+- [ ] Reklamani sinang (faqat sinov guruhlari faol turganda): botga shaxsiy
+  chatda rasm + izoh yuboring, o’sha xabarga javob qilib
+  `/elon Batafsil | https://t.me/oqibatdavra` yozing. Bot reklamani tugmasi bilan
+  ko’rsatadi. Avval **Bekor** ni, keyin **Yuborish** ni sinang. Guruhga xuddi
+  shu rasm va tugma kelsin, shaxsiyga yakuniy hisobot kelsin. Guruhda o’yin
+  ketayotgan bo’lsa, reklama o’yin tugagach keladi.
 - [ ] Sinov tugagach `/tezrejim off` yozing. Windows botni to’xtating.
 
 ## 3. Bepul yoki kichik server

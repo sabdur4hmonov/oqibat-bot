@@ -29,6 +29,7 @@ async def test_all_tables_exist(database_url):
             tables = await conn.run_sync(lambda c: set(inspect(c).get_table_names()))
         assert tables == {
             "achievements",
+            "ad_deliveries",
             "announcement_limit",
             "chats",
             "users",

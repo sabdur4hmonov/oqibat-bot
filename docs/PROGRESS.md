@@ -791,3 +791,21 @@
   3. Sinov guruhida `/selftest`, keyin `/tezrejim on` qiling. O’yinni tugating va Story tugmasini bosing. Shaxsiyga kelgan rasmda avatarlar katta va qatorlar bir tekis bo’lsin.
   4. Bot egasi shaxsiy chatda `/elon Sinov e’loni` yozsin. Bekor tugmasini tekshiring. Keyingi e’lonni tasdiqlang va guruh xabari hamda shaxsiy yakuniy raqamlarni ko’ring. Botni qayta yoqqanda ham ikkinchi e’lon 24 soat ichida ketmasin.
   5. `/tezrejim off` qiling. VM tayyor bo’lganda `docs/DEPLOY_FREE.md` dagi zaxira qadami bilan tekshirilgan nusxa oling. Mini App sinovi uchun `docs/MINIAPP_TEST.md` dagi vaqtinchalik tunnel yo’lini ishlating.
+
+### Phase 29 — Ads anytime and game-first sending — 2026-11-26
+
+- Status: done for implementation and local verification. Live Telegram acceptance remains manual. Implemented by Claude directly at the owner's request (not Codex).
+- What was built:
+  - `/elon` (alias `/reklama`): the owner replies to any of his own private messages (text, photo, video, voice, round video; formatting and links kept via `copy_message`), optionally `/elon Tugma | https://havola` for a URL button. Plain `/elon matn` still works, with an optional last-line button. Buttons accept only http/https/tg URLs, max 40-char label. Replies to the bot's own messages are refused.
+  - Preview shows the exact ad (same call as delivery) plus a confirm message with the active group count and Yuborish/Bekor. Draft stays bound to the owner and that control message for 10 minutes.
+  - Replaced the rolling 24-hour global lock: one broadcast at a time, optional `ADS_MIN_GAP_MINUTES` (default 0, persisted in `announcement_limit`), per-group cap `ADS_MAX_PER_CHAT_PER_DAY` (default 3) tracked in new `ad_deliveries` table (migration `c129a5aa0029`, rows older than 3 days pruned at each broadcast), quiet hours respected by default (`ADS_RESPECT_QUIET_HOURS`), and groups with a running/lobby main game retried every 60 s for up to 20 minutes, re-checked again right before sending.
+  - Report: sent, failed, waiting-for-game, quiet, daily cap, inactive.
+  - Sender fix (real bug, test fails on the old code): with 25 slow background requests in flight, game messages waited for a free slot. BULK/ANNOUNCEMENT work may now hold at most 15 of the 25 concurrent request slots.
+- Tests: full pytest **749 passed, 4 skipped**; Ruff check passes; `alembic upgrade head` applies the new migration; 5,000-chat scheduler simulation tick 122 ms.
+- Deviations/open questions: the 24-hour global limit from Phase 28 is intentionally removed (owner wants ads any time); groups are protected by the per-group cap instead. A broadcast is still not resumed after a process restart.
+- Known issues / not verified: real `copyMessage` delivery of each media type, URL button rendering on phones.
+- Manual test steps (Uzbek):
+  1. Botga shaxsiy chatda rasm va izoh yuboring. O’sha xabarga javob qilib `/elon Batafsil | https://t.me/oqibatdavra` yozing. Bot reklamani tugmasi bilan va nechta guruhga ketishini ko’rsatsin.
+  2. Avval **Bekor**, keyin yangi /elon bilan **Yuborish** ni bosing. Sinov guruhiga xuddi shu rasm va tugma kelsin, shaxsiyga hisobot kelsin.
+  3. Guruhda /viktorina boshlab, shu payt reklama yuboring: reklama o’yin tugagach kelsin, o’yin xabarlari kechikmasin.
+  4. Bir kunda 4 marta reklama yuboring: 4-si shu guruhga bormasin, hisobotda "Kunlik limit: 1" chiqsin.

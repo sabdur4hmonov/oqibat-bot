@@ -47,6 +47,9 @@ class Settings(DatabaseSettings):
     webhook_host: str = "127.0.0.1"
     webhook_port: int = Field(default=8080, ge=1, le=65535)
     result_cards_enabled: bool = True
+    ads_max_per_chat_per_day: int = Field(default=3, ge=1, le=24)
+    ads_min_gap_minutes: int = Field(default=0, ge=0, le=1440)
+    ads_respect_quiet_hours: bool = True
     webapp_url: str | None = None
 
     @field_validator("bot_name", mode="before")

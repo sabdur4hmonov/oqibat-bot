@@ -66,13 +66,21 @@ class ScaleRuntime:
         self.sender = Sender(sessions, on_forbidden=self.activity.mark_forbidden)
         self.effects = Effects()
         self.announcements = Announcements(
-            sessions, bot, self.sender, self.effects, getattr(settings, "owner_id", None)
+            sessions,
+            bot,
+            self.sender,
+            self.effects,
+            getattr(settings, "owner_id", None),
+            max_per_chat=getattr(settings, "ads_max_per_chat_per_day", 3),
+            min_gap_minutes=getattr(settings, "ads_min_gap_minutes", 0),
+            respect_quiet=getattr(settings, "ads_respect_quiet_hours", True),
         )
         self.alerts = ErrorAlerts(bot, self.sender, getattr(settings, "owner_id", None))
         self.sender.on_failure = self.alerts.record
         self.scheduler.on_error = self.alerts.record
         self.effects.on_error = self.alerts.record
         self.game_cache = GameCache()
+        self.announcements.games = self.game_cache
         self.private_contexts = PrivateContexts(self.game_cache)
         self.challenges = ChallengeRepository(sessions, self.pending, self.locks, self.game_cache)
         self.games = GameSessionRepository(sessions, self.locks, self.game_cache, self.pending)

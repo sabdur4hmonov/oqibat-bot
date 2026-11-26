@@ -268,20 +268,49 @@ PROFILE_DESCRIPTION = (
     "So’ng /oyinlar bilan boshlang. " + SLOGAN + "!"
 )
 PROFILE_SHORT = SLOGAN + "! O’yinlar va vazifalar. Instagram: @{instagram}"
-ANNOUNCEMENT_DESCRIPTION = "Bot egasi uchun e’lon tayyorlash"
-ANNOUNCEMENT_USAGE = "/elon dan keyin e’lon matnini yozing (1–3000 belgi)."
-ANNOUNCEMENT_PREVIEW = (
-    "<b>E’lon qanday ko’rinadi</b>\n\n{text}\n\n"
-    "Yuborishni bossangiz, e’lon faol guruhlarga ketadi. Tasdiq 10 daqiqa amal qiladi."
+ANNOUNCEMENT_DESCRIPTION = "Barcha guruhlarga reklama yuborish (faqat egasi)"
+ANNOUNCEMENT_USAGE = (
+    "<b>📣 Reklama yuborish</b>\n\n"
+    "1. Reklamani shu chatga oddiy xabar qilib yuboring: matn, rasm, video, ovoz yoki "
+    "dumaloq video. Formatlash va havolalar saqlanadi.\n"
+    "2. O’sha xabarga javob (reply) qilib <code>/elon</code> yozing.\n\n"
+    "Tugma qo’shish: <code>/elon Tugma matni | https://havola</code>\n"
+    "Faqat matn: <code>/elon Reklama matni</code> (oxirgi qatorga tugma ham yozish mumkin)."
 )
-ANNOUNCEMENT_SEND = "Yuborish"
+ANNOUNCEMENT_BAD_SOURCE = "Faqat o’zingiz yuborgan xabarga javob qilib /elon yozing."
+ANNOUNCEMENT_BAD_BUTTON = "Tugma noto’g’ri. Shunday yozing: Tugma matni | https://havola"
+ANNOUNCEMENT_CONFIRM = (
+    "<b>Yuqoridagi reklama {count} ta faol guruhga yuboriladi.</b>\n\n"
+    "O’yin ketayotgan guruhlarga o’yin tugagach yetkaziladi. Tinch soatdagi va bugungi "
+    "limitga ({cap} ta) yetgan guruhlar o’tkazib yuboriladi. Tasdiq 10 daqiqa amal qiladi."
+)
+ANNOUNCEMENT_PREVIEW_FAILED = (
+    "Reklamani ko’rsatib bo’lmadi. Xabar o’chirilmaganini tekshirib, qaytadan urinib ko’ring."
+)
+ANNOUNCEMENT_SEND = "✅ Yuborish"
 ANNOUNCEMENT_CANCEL = "Bekor"
-ANNOUNCEMENT_CANCELLED = "E’lon bekor qilindi."
-ANNOUNCEMENT_EXPIRED = "Bu e’lon tugmasi eskirgan. /elon bilan yangisini tayyorlang."
-ANNOUNCEMENT_STARTED = "E’lon yuborish navbatiga olindi."
-ANNOUNCEMENT_LIMIT = "Bir sutkada bitta e’lon yuborish mumkin. Keyinroq urinib ko’ring."
-ANNOUNCEMENT_REPORT = "E’lon yakuni\nYuborildi: {sent}\nXato: {failed}\nO’tkazildi: {skipped}"
+ANNOUNCEMENT_CANCELLED = "Reklama bekor qilindi."
+ANNOUNCEMENT_EXPIRED = "Bu tugma eskirgan. /elon bilan yangisini tayyorlang."
+ANNOUNCEMENT_STARTED = "📣 Reklama tarqatilmoqda. Tugagach hisobot yuboraman."
+ANNOUNCEMENT_LIMIT = (
+    "Oldingi reklama hali tarqatilyapti yoki reklamalar orasidagi vaqt tugamagan. "
+    "Birozdan keyin urinib ko’ring."
+)
 ANNOUNCEMENT_INTERRUPTED = "Tarqatish to’xtadi. Hisobot faqat ko’rib chiqilgan guruhlar uchun."
+
+
+def announcement_report(counts):
+    return (
+        "<b>📣 Reklama yakuni</b>\n"
+        f"✅ Yuborildi: {counts.get('sent', 0)}\n"
+        f"❌ Xato: {counts.get('failed', 0)}\n"
+        f"🎮 O’yin tugamadi: {counts.get('busy', 0)}\n"
+        f"🌙 Tinch soat: {counts.get('quiet', 0)}\n"
+        f"🔁 Kunlik limit: {counts.get('cap', 0)}\n"
+        f"⏭ Nofaol: {counts.get('skipped', 0)}"
+    )
+
+
 ENV_OFFLINE = "Oflayn sinov. Telegram tokeni va bot nomi tarmoqda tekshirilmadi."
 SQLITE_BACKUP_OK = "SQLite zaxirasi tayyor. Eskirgan nusxalar tozalandi."
 SQLITE_BACKUP_BAD = "SQLite zaxirasi olinmadi. Baza yo’li, ruxsatlar va bo’sh joyni tekshiring."

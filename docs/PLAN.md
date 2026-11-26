@@ -729,6 +729,19 @@ assets, placeholder-only pytest/Ruff and local lite verification. Real Telegram,
 tunnel and cloud deployment require later manual checks. Log Phase 28, commit,
 push and stop.
 
+### Phase 29 — Ads anytime and game-first sending
+Owner request: send ads to every group at any time. `/elon` (alias `/reklama`) works as
+a reply to any owner message in private (copied with `copy_message`, so media and
+formatting survive) or with plain text; an optional `Text | https://url` line adds a URL
+button (http/https/tg only). Preview shows the exact ad and the active group count.
+The global 24-hour lock is replaced by: one broadcast at a time, optional
+`ADS_MIN_GAP_MINUTES` (default 0), a per-group cap `ADS_MAX_PER_CHAT_PER_DAY` (default 3,
+tracked in `ad_deliveries`, pruned after 3 days), quiet hours respected by default
+(`ADS_RESPECT_QUIET_HOURS`), and groups with a running main game retried every 60 s for
+up to 20 minutes. Sender: background priorities (BULK, ANNOUNCEMENT) may hold at most 15
+of 25 concurrent request slots so game/challenge messages always get a slot. Tests cover
+parsing, reply/copy flow, cap/quiet/busy/defer, gap persistence and slot reservation.
+
 ### Later (not now)
 Additional Mini App interactions beyond the read-only scope and further game features.
 

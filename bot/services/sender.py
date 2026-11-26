@@ -28,6 +28,13 @@ class Priority(IntEnum):
     ANNOUNCEMENT = 3
 
 
+# Of the 25 concurrent request slots, background work (daily posts, weekly summaries,
+# owner ads) may hold at most this many, so game and challenge messages always find a
+# free slot even when slow bulk requests are in flight.
+MAX_ACTIVE = 25
+MAX_LOW_PRIORITY_ACTIVE = 15
+
+
 class Clock:
     def now(self) -> float:
         return time.monotonic()
@@ -183,8 +190,12 @@ class Sender:
             wake.cancel()
             await asyncio.gather(timer, wake, return_exceptions=True)
 
-    def _take_ready(self) -> tuple[_Item | None, float]:
+    def _low_active(self) -> int:
+        return sum(1 for item in self._active_items.values() if item.priority >= Priority.BULK)
+
+    def _take_ready(self) -> tuple[_Item | None, float | None]:
         now = self.clock.now()
+        allow_low = self._low_active() < MAX_LOW_PRIORITY_ACTIVE
         global_ready = self.limiter.ready_at(None, now)
         if global_ready > now:
             return None, global_ready - now
@@ -194,10 +205,16 @@ class Sender:
                 heapq.heappush(self._queue, ready_item)
         earliest = float("inf")
         selected = None
+        low_blocked = False
         while self._queue:
             item = heapq.heappop(self._queue)
             if item.future.done():
                 continue
+            if not allow_low and item.priority >= Priority.BULK:
+                # The heap is priority-ordered: everything left is background work too.
+                heapq.heappush(self._queue, item)
+                low_blocked = True
+                break
             item.chat_id = self.resolve_chat(item.chat_id)
             ready = self.limiter.ready_at(item.chat_id, now)
             if ready <= now:
@@ -207,11 +224,14 @@ class Sender:
             heapq.heappush(self._delayed, (ready, item.sequence, item))
         if self._delayed:
             earliest = min(earliest, self._delayed[0][0])
+        if selected is None and earliest == float("inf"):
+            # Only slot-capped background work is waiting; a finishing task wakes us.
+            return None, None if low_blocked else 0
         return selected, max(0, earliest - now)
 
     async def _run(self) -> None:
         while self._queue or self._delayed or self._active:
-            if (not self._queue and not self._delayed) or len(self._active) >= 25:
+            if (not self._queue and not self._delayed) or len(self._active) >= MAX_ACTIVE:
                 await self._wait(None)
                 continue
             item, delay = self._take_ready()
