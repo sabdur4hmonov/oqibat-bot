@@ -1,5 +1,19 @@
 # Oqibat | Davrakash
 
+> **Guruhda oqibat bo’lsin.** Telegram guruhlari uchun faollik va o’yin boti: [@DavrakashUzBot](https://t.me/DavrakashUzBot)
+> *Telegram group engagement bot for Uzbekistan (Python 3.12, aiogram 3, SQLAlchemy 2 async, Alembic).*
+
+## Nima qiladi
+
+- **Kunlik post va vazifalar:** har kuni guruhga xabar, tasodifiy a’zoga vazifa (dumaloq video, ovoz, rasm), ixtiyoriy jazo (ball, mute, kick).
+- **Ball va reyting:** ball faqat daftarda (ledger) yuritiladi; haftalik va oylik reyting, mavsumlar, seriyalar, 31 ta yutuq.
+- **O’yinlar:** viktorina, duel, Krokodil, Haqiqat yoki jasorat, Mafia, tosh-qaychi-qog’oz, son topish, tez matematika va boshqalar (`/oyinlar`).
+- **O’sish:** tug’ilgan kun tabrigi (`/tugilgankun`), guruhlar ligasi (`/liga`), elchi hisobi (`/elchi`), natija kartalari.
+- **Mini App:** profil, reyting, yutuqlar va «Kun so’zi» o’yini.
+- **Egasi uchun:** `/stats`, `/elon` orqali e’lon, ma’lumotni o’chirish va zaxira vositalari.
+
+Pastda: [tez boshlash](#tez-boshlash), [ishga tushirish tartibi](docs/LAUNCH.md), [reja va bosqichlar](docs/PLAN.md), [bosqichlar jurnali](docs/PROGRESS.md).
+
 ## Tez boshlash
 
 Windows’da Python 3.12 va Git o’rnatilgan bo’lsin. BotFather’dan test bot tokenini
