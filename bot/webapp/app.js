@@ -37,6 +37,16 @@
       return data;
     } catch (error) {if (!error.publicMessage) error.publicMessage=copy.error; throw error;}
   }
+  async function post(path, body) {
+    try {
+      const response = await fetch("/webapp/api/"+path, {method:"POST",
+        headers:{"X-Telegram-Init-Data":tg.initData,"Content-Type":"application/json"},
+        body:JSON.stringify(body||{}),cache:"no-store"});
+      const data = await response.json();
+      if (!response.ok) {const error=new Error(); error.publicMessage=data.error||copy.error; throw error;}
+      return data;
+    } catch (error) {if (!error.publicMessage) error.publicMessage=copy.error; throw error;}
+  }
   function clear() {content.textContent=""; content.setAttribute("aria-busy","false"); countdown=null;}
   function skeleton() {
     clear(); content.setAttribute("aria-busy","true");
@@ -103,6 +113,74 @@
     }
     season(end); content.append(node("h3",copy.gallery),gallery(items));
   }
+  function wordBoard(data) {
+    const board=node("div",undefined,"word-board");
+    for (let row=0;row<data.max;row++) {
+      const line=node("div",undefined,"word-row"), guess=data.guesses[row];
+      for (let col=0;col<data.length;col++) {
+        const cell=node("span",guess?guess.word[col].toLocaleUpperCase():"","word-cell"+(guess?" mark-"+guess.marks[col]:""));
+        line.append(cell);
+      }
+      board.append(line);
+    }
+    return board;
+  }
+  async function word(version, data) {
+    if (!data) {skeleton(); data=await api("word"); if (version!==state.version) return;}
+    clear();
+    content.append(node("h2",copy.word_title),node("p",copy.word_intro,"muted"),wordBoard(data));
+    const message=node("p","","word-message"); message.setAttribute("role","status");
+    if (!data.finished) {
+      const form=node("form",undefined,"word-form");
+      const input=node("input"); input.maxLength=data.length; input.autocomplete="off";
+      input.setAttribute("autocapitalize","none"); input.placeholder=copy.word_placeholder;
+      input.setAttribute("aria-label",copy.word_placeholder);
+      const submit=node("button",copy.word_submit); submit.type="submit";
+      form.append(input,submit);
+      form.addEventListener("submit",async(event)=>{
+        event.preventDefault();
+        const value=input.value.trim().toLocaleLowerCase();
+        if (!/^[a-z]{5}$/.test(value)) {message.textContent=copy.word_invalid;haptic("impact");return;}
+        submit.disabled=true;
+        try {const next=await post("word/guess",{guess:value}); haptic(); if(version===state.version) await word(version,next);}
+        catch (error) {message.textContent=error.publicMessage||copy.error; submit.disabled=false;}
+      });
+      content.append(form,message); input.focus(); return;
+    }
+    content.append(node("p",data.solved?copy.word_won:copy.word_lost+" "+String(data.answer||"").toLocaleUpperCase(),"word-result"));
+    if (data.shared) content.append(node("p",copy.word_already_shared,"muted"));
+    else if (!state.group) content.append(node("p",copy.word_choose_group,"muted"));
+    else {
+      const share=node("button",copy.word_share,"primary"); share.type="button";
+      share.addEventListener("click",async()=>{
+        share.disabled=true;
+        try {await post("word/share?chat_id="+encodeURIComponent(state.group),{}); haptic("impact"); message.textContent=copy.word_shared;}
+        catch (error) {message.textContent=error.publicMessage||copy.error; share.disabled=false;}
+      });
+      content.append(share);
+    }
+    content.append(message,node("p",copy.word_next,"muted"));
+  }
+  async function addToGroup() {
+    haptic("impact");
+    const link="https://t.me/"+copy.bot_username+"?startgroup=add&admin=restrict_members+delete_messages+pin_messages";
+    try {
+      if (tg && typeof tg.requestChat==="function" && tg.initData) {
+        const prepared=await post("add-button",{});
+        tg.requestChat(prepared.id,()=>{});
+        return;
+      }
+    } catch (_) { /* Older clients: fall back to the classic add link. */ }
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link,"_blank");
+  }
+  async function shareStory(button) {
+    haptic("impact"); button.disabled=true;
+    try {
+      const data=await api("story");
+      tg.shareToStory(data.url,{text:data.text+" "+data.link});
+    } catch (error) {showError(error.publicMessage||copy.error);}
+    finally {button.disabled=false;}
+  }
   async function render() {
     const version=++state.version;
     document.querySelectorAll("nav button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.tab===state.tab)));
@@ -115,6 +193,7 @@
     if (!tg || !tg.initData || !state.profile) {showError(copy.telegram_only);return;}
     try {
       if (state.tab==="profile") {await profile(version);return;}
+      if (state.tab==="word") {await word(version);return;}
       if (!state.group) {showError(copy.choose_group);return;}
       skeleton();
       const query="chat_id="+encodeURIComponent(state.group);
@@ -146,7 +225,7 @@
   [["title","title"],["tagline","tagline"],["read-only","read_only"],["group-label","group"],
    ["group-hint","group_hint"],["refresh","refresh"],["privacy-note","privacy"]]
     .forEach(([id,key])=>{byId(id).textContent=copy[key];});
-  [["profile",copy.profile],["leaderboard",copy.leaderboard],["achievements",copy.achievements],["rules",copy.rules_title]]
+  [["profile",copy.profile],["word",copy.word_tab],["leaderboard",copy.leaderboard],["achievements",copy.achievements],["rules",copy.rules_title]]
     .forEach(([tab,label])=>{
       const button=node("button",label);button.type="button";button.dataset.tab=tab;
       button.addEventListener("click",()=>{if(state.tab===tab)return;state.tab=tab;haptic();render();});byId("tabs").append(button);
@@ -171,6 +250,13 @@
     finally {byId("refresh").disabled=false;}
   }
   byId("refresh").addEventListener("click",()=>{haptic("impact");boot();});
+  const growth=byId("growth");
+  const add=node("button",copy.add_group,"primary"); add.type="button";
+  add.addEventListener("click",addToGroup); growth.append(add);
+  if (tg && typeof tg.shareToStory==="function" && tg.isVersionAtLeast && tg.isVersionAtLeast("7.8")) {
+    const story=node("button",copy.story_share); story.type="button";
+    story.addEventListener("click",()=>shareStory(story)); growth.append(story);
+  }
   theme();if(tg){tg.ready();tg.expand();tg.onEvent("themeChanged",theme);}
   setInterval(updateCountdown,60000);boot();
 })();

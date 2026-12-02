@@ -172,6 +172,8 @@ async def test_bootstrap_registers_scopes_and_required_updates(database_url, set
         "start",
         "help",
         "oyinlar",
+        "tugilgankun",
+        "elchi",
         "stats",
         "elon",
         "maxfiylik",

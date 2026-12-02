@@ -22,6 +22,7 @@ from bot.services.error_alerts import ErrorAlerts
 from bot.services.game_cache import GameCache
 from bot.services.game_catalog import GameCatalog
 from bot.services.game_hub import GameHub
+from bot.services.growth import Ambassadors, Birthdays, League
 from bot.services.guess_games import GuessGames
 from bot.services.krokodil import Krokodil
 from bot.services.live_tools import LiveTools
@@ -49,6 +50,7 @@ from bot.services.stories import Stories
 from bot.services.telephone import Telephone
 from bot.services.truth_dare import TruthDare
 from bot.services.weekly import Weekly
+from bot.services.word_game import WordGames
 
 logger = logging.getLogger(__name__)
 
@@ -164,6 +166,12 @@ class ScaleRuntime:
         self.achievements = Achievements(self)
         self.seasons = Seasons(self)
         self.scheduler.hooks["season"] = self.seasons.post
+        self.birthdays = Birthdays(self, bot)
+        self.scheduler.hooks["birthday"] = self.birthdays.post
+        self.ambassadors = Ambassadors(self, bot, getattr(settings, "bot_username", "OqibatBot"))
+        self.league = League(self)
+        self.weekly.league = self.league
+        self.word_games = WordGames(self, bot, settings)
         self.scheduler.maintenance.append(self.achievements.announce)
         self.challenge_service.recovery = self.recovery
         self.scheduler.recovery = self.recovery
@@ -219,6 +227,9 @@ class ScaleRuntime:
             "announcements": self.announcements,
             "live_tools": self.live_tools,
             "achievements": self.achievements,
+            "birthdays": self.birthdays,
+            "ambassadors": self.ambassadors,
+            "league": self.league,
             "sender": self.sender,
             "activity": self.activity,
             "pending": self.pending,

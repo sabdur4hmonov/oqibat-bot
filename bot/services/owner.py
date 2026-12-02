@@ -7,9 +7,19 @@ from contextlib import AsyncExitStack
 from datetime import timedelta
 
 from sqlalchemy import delete, func, select
+from sqlalchemy import update as sql_update
 
 from bot import texts
-from bot.db.models import Achievement, Challenge, Chat, GameSession, Membership, PointEvent, User
+from bot.db.models import (
+    Achievement,
+    Challenge,
+    Chat,
+    GameSession,
+    Membership,
+    PointEvent,
+    User,
+    WordGame,
+)
 from bot.utils.time import utc_now
 
 
@@ -178,6 +188,10 @@ class OwnerTools:
                     await session.execute(delete(Achievement).where(Achievement.user_id == user))
                     await session.execute(delete(PointEvent).where(PointEvent.user_id == user))
                     await session.execute(delete(Membership).where(Membership.user_id == user))
+                    await session.execute(delete(WordGame).where(WordGame.user_id == user))
+                    await session.execute(
+                        sql_update(Chat).where(Chat.added_by == user).values(added_by=None)
+                    )
                     await session.execute(delete(User).where(User.id == user))
                 for game_id in remove_games:
                     cached = runtime.game_cache.get(game_id)

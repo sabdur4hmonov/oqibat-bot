@@ -59,6 +59,10 @@ birinchi bosqichi polling bilan ishlaydi va domen talab qilmaydi.
 - [ ] BotFather’da haqiqiy HTTPS `/webapp` manzilini Main Mini App sifatida
   kiriting. Shaxsiy va guruh tugmalari ishlasin. Domen keyinga qolsa, guruhlarni
   lite polling’da ochib, bu bandga keyin qaytish mumkin.
+- [ ] Mini App ishlagach «Kun so’zi», «Guruhga qo’shish» va «Story’ga ulashish»
+  tugmalarini telefonda sinang. Instagram bio’siga
+  `https://t.me/DavrakashUzBot?start=ig` havolasini qo’ying — `/stats` da «ig»
+  manbasi ko’rinadi.
 
 ## 5. Zaxira va birinchi guruhlar
 

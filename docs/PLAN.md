@@ -752,6 +752,29 @@ the 3 steps, the add button reads «➕ Guruhga qo’shish», the welcome points
 and a bot added without admin rights posts numbered steps to make it admin.
 `run.ps1` applies pending migrations before starting.
 
+### Phase 31 — Growth features
+Owner request: make the bot more popular and interesting. Added (migration `c131a5aa0031`):
+- **Kun so’zi** (Mini App tab): a daily 5-letter Uzbek word, 6 guesses, green/yellow/grey
+  tiles. Answers come from an HMAC(bot token)-seeded shuffle of `bot/games/word.py`, so the
+  public repo cannot predict them. A finished result can be shared once to a group the user
+  belongs to (emoji grid only, no letters) for 2×(7−attempts) points (`word_games` table).
+- **Birthdays**: `/tugilgankun 14.03` (or `ochir`); the scheduler job `birthday` posts at
+  10:00 group time (quiet hours respected) and gives +10 once a year (ledger ref `bday:YYYY`).
+  29.02 is celebrated on 28.02 in common years.
+- **Group league**: weekly ranking of active groups by positive points since Monday 00:00
+  Tashkent, `/liga` in a group, weekly summary line. Other groups’ titles are hidden unless
+  an admin opts in (`chats.league_visible`).
+- **Elchi / sources**: who added the bot is stored (`chats.added_by`), `/elchi` shows the
+  add link and count; `/start <source>` stores the first-touch source (`users.source`);
+  owner `/stats` lists top sources and ambassadors. Attribution only: no points.
+- **Krokodil**: the host’s “so’zni ko’rish” also sends an ephemeral reply (Bot API
+  ephemeral messages); the popup stays as fallback.
+- **Mini App**: “Guruhga qo’shish” uses `savePreparedKeyboardButton` +
+  `WebApp.requestChat` (falls back to the startgroup link); “Story’ga ulashish” uses
+  `shareToStory` with a 1-hour HMAC-signed public card URL.
+- **Achievements**: 31 total, counted from the ledger (`bot/services/achievements.py`).
+aiogram upgraded to 3.34.0.
+
 ### Later (not now)
 Additional Mini App interactions beyond the read-only scope and further game features.
 

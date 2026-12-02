@@ -11,7 +11,7 @@ from bot.utils.admin import member_is_active, member_is_admin
 async def bot_membership(event: ChatMemberUpdated, sender, groups, quick_setup) -> None:
     if event.chat.type not in {"group", "supergroup"}:
         return
-    chat = await groups.bot_membership(event.chat, event.new_chat_member)
+    chat = await groups.bot_membership(event.chat, event.new_chat_member, event.from_user)
     if not chat.is_active:
         return
     was_active = member_is_active(event.old_chat_member)

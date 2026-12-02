@@ -96,6 +96,13 @@ class Chat(Timestamps, Base):
     extended_roles: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=text("false")
     )
+    # Growth (Phase 31): who first added the bot, birthday job, league title consent.
+    added_by: Mapped[int | None] = mapped_column(BigInteger, index=True)
+    added_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    next_birthday_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), index=True)
+    league_visible: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=text("false")
+    )
 
 
 class User(Timestamps, Base):
@@ -104,6 +111,10 @@ class User(Timestamps, Base):
     first_name: Mapped[str] = mapped_column(String(255))
     username: Mapped[str | None] = mapped_column(String(32))
     started_private: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Day and month only (no year); first-touch /start source such as "ig".
+    birthday_day: Mapped[int | None] = mapped_column(Integer)
+    birthday_month: Mapped[int | None] = mapped_column(Integer, index=True)
+    source: Mapped[str | None] = mapped_column(String(32), index=True)
 
 
 class Membership(Base):
@@ -268,3 +279,17 @@ class AdDelivery(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     chat_id: Mapped[int] = mapped_column(BigInteger)
     sent_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)
+
+
+class WordGame(Base):
+    """One "Kun so'zi" attempt per user per Tashkent day; answers are never stored here."""
+
+    __tablename__ = "word_games"
+    __table_args__ = (Index("ix_word_games_shared", "shared_chat_id", "local_date"),)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    local_date: Mapped[date] = mapped_column(Date, primary_key=True)
+    guesses: Mapped[list[str]] = mapped_column(JSON, default=list)
+    solved: Mapped[bool] = mapped_column(Boolean, default=False)
+    finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    shared_chat_id: Mapped[int | None] = mapped_column(BigInteger)
+    shared_at: Mapped[datetime | None] = mapped_column(UTCDateTime())

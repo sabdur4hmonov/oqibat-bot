@@ -29,7 +29,13 @@ def install_webapp(app, runtime, bot, settings):
         .replace("__TITLE__", escape(texts.WEB_COPY["title"]))
         .replace("__LOADING__", escape(texts.WEB_COPY["loading"]))
     )
-    labels = "window.OQIBAT_COPY = " + json.dumps(texts.WEB_COPY, ensure_ascii=True) + ";"
+    labels = (
+        "window.OQIBAT_COPY = "
+        + json.dumps(
+            {**texts.WEB_COPY, "bot_username": settings.bot_username}, ensure_ascii=True
+        )
+        + ";"
+    )
 
     async def index(request):
         return web.Response(text=html, content_type="text/html")
@@ -51,6 +57,16 @@ def install_webapp(app, runtime, bot, settings):
     app.router.add_get("/webapp/api/profile", handlers.profile)
     app.router.add_get("/webapp/api/leaderboard", handlers.leaderboard)
     app.router.add_get("/webapp/api/achievements", handlers.achievements)
+    # Phase 31: the only write endpoints. Each is authenticated by initData like every API call.
+    app.router.add_get("/webapp/api/word", handlers.word_state)
+    app.router.add_post("/webapp/api/word/guess", handlers.word_guess)
+    app.router.add_post("/webapp/api/word/share", handlers.word_share)
+    app.router.add_post("/webapp/api/add-button", handlers.add_button)
+    app.router.add_get("/webapp/api/story", handlers.story_link)
+    app.router.add_get(
+        "/webapp/card/{user:[0-9]{1,19}}/{expires:[0-9]{1,12}}/{signature:[0-9a-f]{32}}.png",
+        handlers.story_card,
+    )
 
 
 def create_webapp_app(runtime, bot, settings):

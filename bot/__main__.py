@@ -25,6 +25,7 @@ from bot.handlers.games.quick import create_router as create_quick_router
 from bot.handlers.games.rps import create_router as create_rps_router
 from bot.handlers.games.truth_dare import create_router as create_truth_dare_router
 from bot.handlers.group_setup import create_router as create_group_router
+from bot.handlers.growth import create_router as create_growth_router
 from bot.handlers.owner import create_router as create_owner_router
 from bot.handlers.private import create_router
 from bot.handlers.settings import create_router as create_settings_router
@@ -48,6 +49,7 @@ def create_dispatcher() -> Dispatcher:
     dispatcher.include_router(create_settings_router())
     dispatcher.include_router(create_challenges_router())
     dispatcher.include_router(create_stats_router())
+    dispatcher.include_router(create_growth_router())
     dispatcher.include_router(create_games_router())
     dispatcher.include_router(create_rps_router())
     dispatcher.include_router(create_quick_router())
@@ -64,6 +66,8 @@ async def register_commands(bot: Bot, sender: Sender) -> None:
         BotCommand(command="start", description=texts.START_DESCRIPTION),
         BotCommand(command="help", description=texts.HELP_DESCRIPTION),
         BotCommand(command="oyinlar", description=texts.GAME_CATALOG_DESCRIPTION),
+        BotCommand(command="tugilgankun", description=texts.BIRTHDAY_DESCRIPTION),
+        BotCommand(command="elchi", description=texts.AMBASSADOR_DESCRIPTION),
         BotCommand(command="stats", description=texts.OWNER_STATS_DESCRIPTION),
         BotCommand(command="elon", description=texts.ANNOUNCEMENT_DESCRIPTION),
         BotCommand(command="maxfiylik", description=texts.PRIVACY_DESCRIPTION),

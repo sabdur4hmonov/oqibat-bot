@@ -141,7 +141,9 @@ async def test_api_signed_identity_read_only_live_group_access_and_static_securi
         response = await client.get(
             "/webapp/api/achievements?chat_id=-1&user_id=1", headers=headers
         )
-        assert response.status == 200 and len((await response.json())["items"]) == 6
+        assert response.status == 200 and len((await response.json())["items"]) == len(
+            texts.ACHIEVEMENTS
+        )
         bot.get_chat_member.return_value = SimpleNamespace(status="left")
         assert (
             await client.get("/webapp/api/leaderboard?chat_id=-1", headers=headers)

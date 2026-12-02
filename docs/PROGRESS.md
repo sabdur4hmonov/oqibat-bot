@@ -825,3 +825,18 @@
   1. Botni yangi guruhga oddiy a’zo qilib qo’shing: raqamlangan "admin qiling" xabari chiqsin. Admin qiling: xush kelibsiz xabari chiqsin.
   2. Hech qanday tugma bosmagan do’stingiz `/viktorina` yozsin: o’yin darrov boshlansin, guruhda bir marta "davraga qo’shildi" xabari chiqsin.
   3. U `/chiqish` qilsin va yana o’yin boshlasin: endi "avval qo’shiling" degan javob chiqsin.
+
+### Phase 31 — Growth features — 2026-12-01
+
+- Status: done for implementation and local verification; live Telegram acceptance is manual. Implemented by Claude directly at the owner's request.
+- What was built: Kun so’zi Mini App word game with group share; birthdays (`/tugilgankun`, scheduler job `birthday`); weekly group league (`/liga`, weekly summary line, opt-in title visibility); Elchi attribution (`/elchi`, `chats.added_by`) and first-touch `/start` sources in owner `/stats`; ephemeral Krokodil word reveal; Mini App add-to-group via `requestChat`; Story share with signed card URL; achievements expanded to 31. Migration `c131a5aa0031`; aiogram 3.34.0.
+- Tests: new `tests/test_growth.py` (34 tests); existing tests adjusted for the new commands, tables, achievement count and Krokodil ephemeral send. Full pytest **788 passed, 4 skipped**; Ruff check passes.
+- Deviations: ambassadors get no points or achievement (adding points changed every group-creation test’s ledger and invited farming); the count is shown instead.
+- Known issues / not verified: no live Telegram run. Ephemeral messages, `requestChat`, `savePreparedKeyboardButton` and `shareToStory` are untested on real clients; ephemeral delivery is best-effort, so the popup remains. Story share needs a public HTTPS `WEBAPP_URL`.
+- Manual test steps (Uzbek):
+  1. `pip install -r requirements.txt`, keyin `.\scripts\run.ps1` (migratsiya o’zi qo’llanadi).
+  2. Shaxsiyda `/tugilgankun 01.12` yozing; guruhda ertasi kuni soat 10:00 da tabrik chiqsin (sinov uchun bugungi sanani qo’ying va ertangi navbatni kuting).
+  3. Guruhda `/liga`: o’rningiz chiqsin; admin «Ko’rsatish» tugmasini bossin.
+  4. Shaxsiyda `/elchi`: havola va qo’shgan guruhlaringiz soni chiqsin. `https://t.me/DavrakashUzBot?start=ig` orqali kirib, egasi `/stats` da «ig» manbasini ko’rsin.
+  5. Krokodilda boshlovchi «So’zni ko’rish»ni bossin: so’z faqat unga ko’rinadigan xabar va oyna bilan chiqsin.
+  6. Mini App (HTTPS bilan): «Kun so’zi» bo’limida o’ynab, natijani guruhga ulashing; «Guruhga qo’shish» va «Story’ga ulashish» tugmalarini telefonda sinang.

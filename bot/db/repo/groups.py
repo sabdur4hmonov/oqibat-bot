@@ -22,10 +22,13 @@ class GroupRepository:
         async with self.sessions() as session:
             return await session.get(Chat, chat_id)
 
-    async def bot_membership(self, tg_chat, member) -> Chat:
+    async def bot_membership(self, tg_chat, member, adder=None) -> Chat:
+        """Track the bot's own status. The first human who ever adds the bot is its Elchi."""
+        ambassador = False
         async with self.locks.hold(tg_chat.id) as chat_id:
             async with self.sessions.begin() as session:
                 chat = await session.get(Chat, chat_id)
+                created = chat is None
                 if chat is None:
                     chat = Chat(id=chat_id, title=tg_chat.title or "")
                     session.add(chat)
@@ -34,6 +37,18 @@ class GroupRepository:
                 chat.is_active = member_is_active(member)
                 chat.bot_is_admin = member_is_admin(member)
                 initialize_schedule(chat, utc_now())
+                if (
+                    created
+                    and chat_id < 0
+                    and chat.is_active
+                    and adder is not None
+                    and not adder.is_bot
+                ):
+                    # Elchi attribution only: no points or messages, so onboarding is unchanged.
+                    await self._user(session, adder)
+                    chat.added_by, chat.added_at = adder.id, utc_now()
+                    ambassador = True
+            chat.ambassador_awarded = ambassador
             return chat
 
     @staticmethod

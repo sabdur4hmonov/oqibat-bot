@@ -94,6 +94,7 @@ class Weekly:
         self.username = getattr(settings, "bot_username", "OqibatBot")
         self.instagram = getattr(settings, "instagram_handle", "oqibat")
         self.cards = None
+        self.league = None
 
     async def post(self, chat, now):
         generation = self.sender.generations.get(chat.id, 0)
@@ -132,6 +133,12 @@ class Weekly:
                 data = await summary(
                     session, chat_id, since, min(until, now + timedelta(microseconds=1))
                 )
+        if self.league is not None:
+            try:
+                rank, _, total = await self.league.standing(chat_id, now)
+                data["league"] = (rank, total)
+            except Exception:  # The league line is decorative; never block the summary.
+                data["league"] = None
         payload = await self.cards.weekly(week, data, chat_id=chat_id) if self.cards else None
         if generation != self.sender.generations.get(chat.id, 0):
             return True

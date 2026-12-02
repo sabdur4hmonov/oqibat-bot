@@ -12,12 +12,14 @@ async def privacy(message, bot, sender):
     await sender.send(message.chat.id, lambda: bot.send_message(message.chat.id, texts.PRIVACY))
 
 
-async def stats(message, bot, sender, owner_tools, activity):
+async def stats(message, bot, sender, owner_tools, activity, ambassadors=None):
     if message.from_user.id != owner_tools.owner_id:
         content = texts.OWNER_ONLY
     else:
         await activity.flush()
         content = texts.owner_stats(await owner_tools.stats())
+        if ambassadors is not None:
+            content += texts.owner_growth(*await ambassadors.owner_summary())
     await sender.send(message.chat.id, lambda: bot.send_message(message.chat.id, content))
 
 

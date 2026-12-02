@@ -226,7 +226,7 @@ class ChatMigrationRepository:
                 destination.migrated_to_chat_id = None
                 old.is_active, old.bot_is_admin = False, False
                 old.next_daily_at = old.next_challenge_at = old.next_weekly_at = None
-                old.next_season_at = None
+                old.next_season_at = old.next_birthday_at = None
                 old.migrated_to_chat_id = new_id
                 old.updated_at = utc_now()
                 await session.flush()

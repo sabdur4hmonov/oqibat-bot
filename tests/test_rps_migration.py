@@ -9,7 +9,7 @@ import pytest
 from sqlalchemy import MetaData, Table, select
 from sqlalchemy.exc import IntegrityError
 
-from bot.db.models import Challenge, Chat, GameSession, PointEvent, User
+from bot.db.models import Challenge, Chat, GameSession, PointEvent
 from bot.db.session import create_engine, create_session_factory
 from bot.utils.time import utc_now
 
@@ -54,7 +54,19 @@ async def seeded_previous(path):
                     **{**defaults, "id": -1, "title": "Existing", "bot_is_admin": True}
                 )
             )
-            session.add(User(id=1, first_name="<User>"))
+            # Users are inserted through the historical table too (Phase 31 added columns).
+            users = await session.run_sync(
+                lambda sync: Table("users", MetaData(), autoload_with=sync.connection())
+            )
+            await session.execute(
+                users.insert().values(
+                    id=1,
+                    first_name="<User>",
+                    started_private=False,
+                    created_at=utc_now(),
+                    updated_at=utc_now(),
+                )
+            )
         async with sessions.begin() as session:
             session.add(
                 GameSession(

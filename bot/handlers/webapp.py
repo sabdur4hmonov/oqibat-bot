@@ -11,6 +11,7 @@ from bot import texts
 from bot.db.models import Chat
 from bot.services import webapp_data
 from bot.services.webapp_auth import Identity, InitDataError, validate_init_data
+from bot.services.word_game import WordError
 
 STATE_KEY = web.AppKey("oqibat_webapp", dict)
 IDENTITY_KEY = web.RequestKey("oqibat_identity", Identity)
@@ -139,3 +140,96 @@ async def achievements(request):
     return web.json_response(
         await webapp_data.achievements(runtime.sessions, chat, request[IDENTITY_KEY].user_id)
     )
+
+
+async def json_body(request):
+    if request.content_type != "application/json":
+        raise web.HTTPBadRequest()
+    try:
+        data = await request.json()
+    except ValueError:
+        raise web.HTTPBadRequest() from None
+    if not isinstance(data, dict):
+        raise web.HTTPBadRequest()
+    return data
+
+
+def word_error(error):
+    return web.json_response({"error": texts.WEB_COPY.get(str(error), texts.WEB_COPY["error"])},
+                             status=400)
+
+
+def playable(request):
+    runtime = request.app[STATE_KEY]["runtime"]
+    if request[IDENTITY_KEY].user_id in runtime.owner_tools.deleted:
+        raise web.HTTPForbidden()
+    return runtime
+
+
+async def word_state(request):
+    runtime = playable(request)
+    return web.json_response(await runtime.word_games.state(request[IDENTITY_KEY]))
+
+
+async def word_guess(request):
+    runtime = playable(request)
+    data = await json_body(request)
+    try:
+        state = await runtime.word_games.guess(request[IDENTITY_KEY], data.get("guess"))
+    except WordError as error:
+        return word_error(error)
+    return web.json_response(state)
+
+
+async def word_share(request):
+    runtime = playable(request)
+    chat = await group_for(request)
+    try:
+        result = await runtime.word_games.share(request[IDENTITY_KEY], chat)
+    except WordError as error:
+        return word_error(error)
+    return web.json_response(result)
+
+
+async def add_button(request):
+    """Prepare a request_chat button so WebApp.requestChat can add the bot as admin."""
+    from bot.services.mini_app import prepare_add_button
+
+    state = request.app[STATE_KEY]
+    playable(request)
+    prepared = await prepare_add_button(state["bot"], request[IDENTITY_KEY].user_id)
+    return web.json_response({"id": prepared})
+
+
+async def story_link(request):
+    from bot.services.mini_app import story_url
+
+    state = request.app[STATE_KEY]
+    playable(request)
+    return web.json_response(
+        {
+            "url": story_url(state["settings"], request[IDENTITY_KEY].user_id),
+            "text": texts.WEB_COPY["story_text"].format(bot=state["settings"].bot_username),
+            "link": f"https://t.me/{state['settings'].bot_username}",
+        }
+    )
+
+
+async def story_card(request):
+    from bot.services.mini_app import render_story, verify_story
+
+    state = request.app[STATE_KEY]
+    user_id = verify_story(
+        state["settings"],
+        request.match_info.get("user", ""),
+        request.match_info.get("expires", ""),
+        request.match_info.get("signature", ""),
+    )
+    runtime = state["runtime"]
+    if user_id is None or user_id in runtime.owner_tools.deleted:
+        raise web.HTTPNotFound()
+    payload = await render_story(runtime, state["settings"], user_id)
+    if payload is None:
+        raise web.HTTPNotFound()
+    response = web.Response(body=payload, content_type="image/png")
+    return response

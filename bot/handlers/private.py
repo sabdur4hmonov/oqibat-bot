@@ -19,6 +19,7 @@ async def start(
     command: CommandObject,
     mafia_game=None,
     private_games=None,
+    ambassadors=None,
 ) -> None:
     if message.from_user is None:
         return
@@ -45,6 +46,9 @@ async def start(
             priority=Priority.GAME,
         )
         return
+    if command.args and ambassadors is not None:
+        await activity.flush()
+        await ambassadors.remember_source(message.from_user, command.args)
     await sender.send(
         message.chat.id,
         lambda: bot.send_message(

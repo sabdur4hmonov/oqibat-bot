@@ -38,6 +38,7 @@ async def test_all_tables_exist(database_url):
             "challenges",
             "content_usage",
             "scheduled_posts",
+            "word_games",
             "game_sessions",
             "alembic_version",
         }

@@ -70,7 +70,8 @@ async def test_atomic_streak_thresholds_idempotency_and_reset(game_app, sessions
     await runtime.checkins.flush()
     assert (await runtime.points.stats(-1, 1))[0] == 54
     async with sessions() as session:
-        assert await session.scalar(select(func.count()).select_from(Achievement)) == 2
+        # streak7, streak14 (Phase 31) and streak30.
+        assert await session.scalar(select(func.count()).select_from(Achievement)) == 3
         assert (
             await session.scalar(
                 select(func.count())

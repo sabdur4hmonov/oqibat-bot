@@ -73,7 +73,11 @@ async def test_word_is_private_target_only_and_two_skips_preserve_round_deadline
     answer = transport.methods[-1]
     assert isinstance(answer, AnswerCallbackQuery) and answer.show_alert
     assert game.state["word"] in answer.text
-    assert len([m for m in transport.methods if isinstance(m, SendMessage)]) == sends
+    # Phase 31: the only extra send is an ephemeral reply bound to the host's callback.
+    extra = [m for m in transport.methods if isinstance(m, SendMessage)][sends:]
+    assert len(extra) == 1 and extra[0].ephemeral_message_parameters.callback_query_id
+    assert extra[0].ephemeral_message_parameters.receiver_user_id is None
+    assert game.state["word"] in extra[0].text
     for _ in range(2):
         await feed(callback(f"ks:{game.id}", 1))
         await runtime.effects.drain()

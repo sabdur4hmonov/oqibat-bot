@@ -379,7 +379,7 @@ def content_issue(file, code, item):
 WEB_COPY = {
     "title": "Oqibat",
     "tagline": "Guruhingiz bilan birga",
-    "read_only": "Bu ilova faqat ko’rish uchun. O’zgartirishlar bot orqali qilinadi.",
+    "read_only": "Ballar va reyting bot orqali yangilanadi. «Kun so’zi»ni shu yerda o’ynang!",
     "group": "Guruh",
     "group_hint": "Faqat bot biladigan guruhlar chiqadi. Boshqa guruh uchun undagi "
     + "/help tugmasini oching.",
@@ -433,7 +433,12 @@ WEB_COPY = {
     + "o’yinini to’xtatish uchun uning doskasiga /stop bilan javob "
     + "bering.\n\nMavsum guruhning mahalliy kalendar oyi bo’yicha. Eski "
     + "ballar o’chmaydi. Ilovani ochish ball bermaydi va rozilikni "
-    + "o’zgartirmaydi.",
+    + "o’zgartirmaydi.\n\nKun so’zi: 5 harfli so’z, 6 urinish. Natijani guruhga "
+    + "yuborsangiz o’sha guruhda 1-urinishda +12, keyin har urinishga 2 ball kam "
+    + "(6-urinishda +2). Kuniga bitta yuborish.\nTug’ilgan kun (/tugilgankun 15.03): "
+    + "o’sha kuni guruh tabriklaydi, +10 ball.\nBotni yangi guruhga qo’shgan odam "
+    + "o’sha guruhning Elchisi bo’ladi (/elchi).\nGuruhlar ligasi (/liga): haftalik ballar "
+    + "yig’indisi.",
     "period": "Davr",
     "season": "Joriy mavsum",
     "all_time": "Barcha vaqt",
@@ -635,6 +640,8 @@ GROUP_COMMANDS = {
     "telefon": "Ovozli buzilgan telefon",
     "eslaysizmi": "Suratni kim yuborganini topish",
     "stop": "O’yinni to’xtatish",
+    "liga": "Guruhlar ligasi: haftalik o’rningiz",
+    "tugilgankun": "Tug’ilgan kunimni saqlash (masalan 15.03)",
 }
 GROUP_MENU = ("oyinlar", "qoshilish", "men", "top", "yutuqlar", "sozlamalar", "stop", "help")
 HUB_CATEGORIES = {
@@ -1555,6 +1562,7 @@ def weekly_summary(week, data, instagram_handle, *, compact=False):
         + ". Hozir kutilmoqda: "
         + format(data["pending"], "")
         + "."
+        + weekly_league_line(*(data.get("league") or (None, 0)))
         + author_footer(instagram_handle)
     )
 
@@ -1666,6 +1674,31 @@ ACHIEVEMENTS = {
     "first_mafia_win": "Ilk Mafia g’alabasi",
     "streak7": "7 kunlik qatnashish",
     "streak30": "30 kunlik qatnashish",
+    "first_voice": "Ilk ovozli vazifa",
+    "first_photo": "Ilk suratli vazifa",
+    "tasks10": "10 ta vazifa qahramoni",
+    "streak14": "14 kunlik qatnashish",
+    "first_quiz": "Ilk to’g’ri javob",
+    "quiz25": "Viktorina bilimdoni (25 javob)",
+    "duel5": "Zar ustasi (5 g’alaba)",
+    "rps10": "Tosh–qaychi chempioni (10 g’alaba)",
+    "number5": "Son ovchisi (5 marta)",
+    "math20": "Tezkor hisobchi (20 javob)",
+    "krok_host5": "Krokodil boshlovchisi (5 so’z)",
+    "truth5": "Rostgo’y (5 haqiqat)",
+    "mafia5": "Mafia afsonasi (5 g’alaba)",
+    "survivor3": "Omon qolgan (3 marta)",
+    "secret_win": "Yashirin agent",
+    "detective": "Tergovchi",
+    "kim5": "Sherlok (5 to’g’ri taxmin)",
+    "memory5": "Xotira chempioni (5 taxmin)",
+    "telephone1": "Ovozli zanjir a’zosi",
+    "points100": "100 ball",
+    "points500": "500 ball",
+    "points1000": "1000 ball",
+    "birthday": "Tug’ilgan kun egasi",
+    "word_first": "Kun so’zini topdi",
+    "word_fast": "Bir qarashda (3 urinishda)",
 }
 
 
@@ -1967,3 +2000,135 @@ def telephone_item(game, item_id):
     if item["kind"] == "text":
         return f"📝 Yakuniy matn — {name}:\n{escape(item['text'])}"
     return f"🎙 {item['turn'] + 1}. {name}"
+
+
+
+# Phase 31 — growth: birthdays, ambassadors, league, Kun so’zi.
+BIRTHDAY_HELP = (
+    "🎂 Tug’ilgan kuningizni saqlang, o’sha kuni guruh sizni tabriklaydi!\n"
+    "Yozing: <code>/tugilgankun 15.03</code> (kun.oy). Yil so’ralmaydi.\n"
+    "O’chirish: <code>/tugilgankun ochir</code>"
+)
+BIRTHDAY_INVALID = "Sana noto’g’ri. Masalan: <code>/tugilgankun 15.03</code> (kun.oy)."
+BIRTHDAY_CLEARED = "Tug’ilgan kuningiz o’chirildi. ✅"
+BIRTHDAY_DESCRIPTION = "Tug’ilgan kunimni saqlash"
+LEAGUE_DESCRIPTION = "Guruhlar ligasi"
+AMBASSADOR_DESCRIPTION = "Men olib kelgan guruhlar"
+LEAGUE_HIDDEN = "🔒 Yashirin guruh"
+LEAGUE_SHOW_BUTTON = "👁 Guruh nomini ligada ko’rsatish"
+LEAGUE_HIDE_BUTTON = "🔒 Guruh nomini yashirish"
+LEAGUE_ADMIN_ONLY = "Buni faqat guruh admini o’zgartiradi."
+LEAGUE_TOGGLED = {True: "Guruh nomi endi ligada ko’rinadi. ✅", False: "Guruh nomi yashirildi. 🔒"}
+CHAT_SHARED_THANKS = (
+    "Rahmat! Guruh tanlandi. Bot guruhga qo’shilgach, u yerda /oyinlar ni bosing 🎮"
+)
+BIRTHDAY_POINTS = 10
+
+
+def birthday_saved(day, month):
+    return f"🎂 Saqlandi: <b>{day:02d}.{month:02d}</b>. O’sha kuni guruhingiz sizni tabriklaydi!"
+
+
+def birthday_current(day, month):
+    if day is None:
+        return BIRTHDAY_HELP
+    return f"🎂 Saqlangan tug’ilgan kuningiz: <b>{day:02d}.{month:02d}</b>.\n\n" + BIRTHDAY_HELP
+
+
+def birthday_post(people):
+    names = ", ".join(mention(user, name[:32]) for user, name in people)
+    return (
+        f"🎉🎂 <b>Bugun {names} ning tug’ilgan kuni!</b>\n\n"
+        "Davra, keling, hammamiz tabriklaymiz! 🎈 Dumaloq video yoki ovozli xabar "
+        "bilan tilaklaringizni yuboring — bu kunni esda qolarli qilamiz.\n"
+        f"🎁 Tug’ilgan kun egasiga +{BIRTHDAY_POINTS} ball."
+    )
+
+
+def league_text(rows, own_rank, own_score, total, title):
+    medals = ["🥇", "🥈", "🥉"]
+    lines = []
+    for index, (label, score) in enumerate(rows, 1):
+        mark = medals[index - 1] if index <= 3 else f"{index}."
+        lines.append(f"{mark} {escape(label[:40])} — {score} ball")
+    body = "\n".join(lines) or "Bu hafta hali hech bir guruh ball yig’magan."
+    own = (
+        f"\n\n📍 <b>{escape(title[:40])}</b>: {own_rank}-o’rin ({total} ta guruh ichida), "
+        f"{own_score} ball."
+        if own_rank
+        else "\n\n📍 Guruhingiz bu hafta hali ligaga kirmadi — o’ynang va ball yig’ing!"
+    )
+    return (
+        "🏟 <b>Guruhlar ligasi</b> — shu hafta (dushanbadan beri)\n"
+        "Guruh a’zolari yig’gan ballar yig’indisi bo’yicha.\n\n"
+        + body
+        + own
+        + "\n\nBoshqa guruhlar nomi faqat ularning admini ruxsat bersa ko’rinadi."
+    )
+
+
+def weekly_league_line(rank, total):
+    if not rank:
+        return ""
+    return f"\n🏟 Guruhlar ligasida: <b>{rank}-o’rin</b> ({total} ta guruh). Batafsil: /liga"
+
+
+def ambassador_text(count, link):
+    if count:
+        intro = f"🤝 Siz botni <b>{count}</b> ta guruhga olib kelgansiz. Rahmat, Elchi!"
+    else:
+        intro = "🤝 Hali birorta guruhga botni qo’shmagansiz."
+    return (
+        intro
+        + "\n\nBotni yangi guruhga birinchi bo’lib qo’shgan odam o’sha guruhning "
+        + "Elchisi bo’ladi va Elchilar reytingiga kiradi.\n"
+        + f"Do’stlaringizga yuboring: {escape(link)}"
+    )
+
+
+def owner_growth(sources, ambassadors):
+    source_lines = "\n".join(f"{escape(key)}: {count}" for key, count in sources) or NO_SCORES
+    top = (
+        "\n".join(f"{escape(name[:32])}: {count} guruh" for name, count in ambassadors)
+        or NO_SCORES
+    )
+    return "\n\n🌱 <b>Qayerdan kelishdi</b>\n" + source_lines + "\n🤝 <b>Elchilar</b>\n" + top
+
+
+WORD_SHARE_TEXT = "{name} bugungi <b>Kun so’zi</b>ni {result}\n{grid}\n\nSiz ham o’ynang: {link}"
+
+
+def word_share(name, attempts, solved, grid, link, points):
+    result = f"{attempts}/6 urinishda topdi! 🎉" if solved else "topa olmadi 😅 (X/6)"
+    bonus = f"\n⭐ +{points} ball" if points else ""
+    return (
+        WORD_SHARE_TEXT.format(name=mention_plain(name), result=result, grid=grid, link=link)
+        + bonus
+    )
+
+
+def mention_plain(name):
+    return f"<b>{escape(name[:32])}</b>"
+
+
+WEB_COPY.update(
+    {
+        "word_tab": "Kun so’zi",
+        "word_title": "Kun so’zi",
+        "word_intro": "5 harfli so’zni 6 urinishda toping. 🟩 harf joyida, 🟨 so’zda bor,"
+        + " ⬜ yo’q. Har kuni yangi so’z, hamma uchun bir xil.",
+        "word_placeholder": "5 harf",
+        "word_submit": "Tekshirish",
+        "word_invalid": "Faqat 5 ta lotin harfi kiriting (apostrofsiz).",
+        "word_won": "Barakalla! So’zni topdingiz 🎉",
+        "word_lost": "Bu safar bo’lmadi. Bugungi so’z:",
+        "word_share": "Natijani guruhga yuborish",
+        "word_shared": "Natija guruhga yuborildi ✅",
+        "word_already_shared": "Bugungi natija allaqachon yuborilgan.",
+        "word_next": "Yangi so’z ertaga (Toshkent vaqti bilan 00:00 da).",
+        "word_choose_group": "Natijani yuborish uchun yuqorida guruhni tanlang.",
+        "add_group": "➕ Guruhimga qo’shish",
+        "story_share": "📲 Story’ga ulashish",
+        "story_text": "Davrakash bilan guruhimiz qiziq! @{bot}",
+    }
+)

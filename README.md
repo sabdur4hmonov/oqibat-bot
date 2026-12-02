@@ -64,6 +64,16 @@ A local setup with empty WEBAPP_URL intentionally cannot pass the web checks. No
 deployment or live messages happen merely by installing these tools. Follow the
 complete [0–26 checklist](docs/LIVE_TEST.md), starting with /selftest and /tezrejim.
 
+## Growth features (Phase 31)
+
+- **Kun so’zi** — Mini App’dagi kunlik so’z topish o’yini (5 harf, 6 urinish). Natijani guruhga bir marta ulashib ball olinadi.
+- **/tugilgankun 14.03** — tug’ilgan kun saqlanadi; guruhda soat 10:00 da tabrik va +10 ball. `/tugilgankun ochir` o’chiradi.
+- **/liga** — guruhlar haftalik reytingi (dushanba 00:00 dan). Boshqa guruh nomlari admin ruxsat bermaguncha yashirin.
+- **/elchi** — botni guruhga qo’shish havolasi va siz qo’shgan guruhlar soni.
+- Manba havolalari: `https://t.me/DavrakashUzBot?start=ig` kabi; egasi `/stats` da manbalarni ko’radi (`[a-z0-9_]`, 32 belgigacha).
+- Mini App: «Guruhga qo’shish» (requestChat) va «Story’ga ulashish» (ochiq HTTPS `WEBAPP_URL` kerak).
+- 31 ta yutuq; Krokodil so’zi boshlovchiga faqat o’ziga ko’rinadigan xabar bilan ham keladi.
+
 ## Mini App v2 and levels
 
 Mini App v2 uses Telegram themes, optional haptics, loading skeletons, avatars and

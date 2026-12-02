@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 
 def stable_offset(chat_id: int, kind: str) -> int:
-    maximum = {"daily": 901, "weekly": 3600, "season": 901}[kind]
+    maximum = {"daily": 901, "weekly": 3600, "season": 901, "birthday": 1801}[kind]
     digest = hashlib.blake2b(f"oqibat:{kind}:{chat_id}".encode(), digest_size=8).digest()
     return int.from_bytes(digest, "big") % maximum
 
@@ -31,6 +31,21 @@ def next_weekly(chat_id: int, tz: str, after: datetime) -> datetime:
     if candidate.astimezone(UTC) <= after:
         candidate += timedelta(days=7)
     return candidate.astimezone(UTC)
+
+
+BIRTHDAY_TIME = time(10)
+
+
+def next_birthday(chat_id: int, tz: str, after: datetime) -> datetime:
+    """Once a day at 10:00–10:30 local (stable per chat), outside default quiet hours."""
+    zone = ZoneInfo(tz)
+    local = after.astimezone(zone)
+    for day in range(3):
+        candidate = datetime.combine(local.date() + timedelta(days=day), BIRTHDAY_TIME, zone)
+        candidate += timedelta(seconds=stable_offset(chat_id, "birthday"))
+        if candidate.astimezone(UTC) > after:
+            return candidate.astimezone(UTC)
+    raise ValueError("Could not compute next birthday time")
 
 
 def next_challenge(
@@ -68,6 +83,8 @@ def next_for_chat(kind: str, chat, now: datetime) -> datetime | None:
         from bot.services.seasons import next_season
 
         return next_season(chat.id, chat.tz, now)
+    if kind == "birthday":
+        return next_birthday(chat.id, chat.tz, now)
     if kind == "challenge":
         return next_challenge(
             chat.tz, chat.challenges_per_day, chat.quiet_start, chat.quiet_end, now

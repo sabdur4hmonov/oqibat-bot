@@ -20,6 +20,7 @@ CHAT_JOBS = {
     "challenge": Chat.next_challenge_at,
     "weekly": Chat.next_weekly_at,
     "season": Chat.next_season_at,
+    "birthday": Chat.next_birthday_at,
 }
 
 
@@ -137,7 +138,7 @@ class Scheduler:
                 tasks = {}
                 # Bulk work has its own loop/lock, entirely separate from deadline progression.
                 async with asyncio.TaskGroup() as group:
-                    for kind in ("challenge", "daily", "weekly", "season"):
+                    for kind in ("challenge", "daily", "weekly", "season", "birthday"):
                         if kind in self.hooks:
                             operation = (
                                 self._chat_batch if kind in CHAT_JOBS else self._deadline_batch
